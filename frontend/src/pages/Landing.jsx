@@ -157,8 +157,8 @@ const Heartbeat = () => (
     />
     <defs>
       <linearGradient id="hbGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stopColor="#2563EB" />
-        <stop offset="50%" stopColor="#06B6D4" />
+        <stop offset="0%" stopColor="#00E5FF" />
+        <stop offset="50%" stopColor="#3B82F6" />
         <stop offset="100%" stopColor="#22C55E" />
       </linearGradient>
     </defs>
@@ -188,12 +188,12 @@ const Section = ({ children, id, style }) => {
 const Landing = ({ triggerLoader }) => {
   const navigate = useNavigate();
   return (
-    <div style={{ minHeight: "100vh", background: "var(--bg-base)", paddingTop: 68 }}>
+    <div style={{ minHeight: "100vh", background: "#050B18", paddingTop: 68 }}>
       
       {/* Hero Section */}
       <section style={{
         minHeight: "calc(100vh - 68px)",
-        background: "linear-gradient(160deg, #060a14 0%, #0d1a35 40%, #0a1628 70%, #06111f 100%)",
+        background: "linear-gradient(160deg, #050B18 0%, #081426 40%, #0B1729 70%, #050B18 100%)",
         position: "relative",
         overflow: "hidden",
         display: "flex",
@@ -201,8 +201,8 @@ const Landing = ({ triggerLoader }) => {
         justifyContent: "center",
       }}>
         {/* Glow circles & particles */}
-        <div style={{ position: "absolute", top: "15%", left: "8%", width: 450, height: 450, borderRadius: "50%", background: "rgba(37,99,235,0.12)", filter: "blur(110px)", animation: "floatSlow 14s ease-in-out infinite" }} />
-        <div style={{ position: "absolute", bottom: "10%", right: "8%", width: 350, height: 350, borderRadius: "50%", background: "rgba(6,182,212,0.1)", filter: "blur(90px)", animation: "floatSlow 18s ease-in-out infinite reverse" }} />
+        <div style={{ position: "absolute", top: "15%", left: "8%", width: 450, height: 450, borderRadius: "50%", background: "rgba(0,229,255,0.12)", filter: "blur(110px)", animation: "floatSlow 14s ease-in-out infinite" }} />
+        <div style={{ position: "absolute", bottom: "10%", right: "8%", width: 350, height: 350, borderRadius: "50%", background: "rgba(59,130,246,0.1)", filter: "blur(90px)", animation: "floatSlow 18s ease-in-out infinite reverse" }} />
         
         <ParticleBG />
 
@@ -218,7 +218,7 @@ const Landing = ({ triggerLoader }) => {
           transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
           style={{ position: "absolute", top: "15%", right: "20%", opacity: 0.15, pointerEvents: "none" }}
         >
-          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#2563EB" strokeWidth="2">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" strokeWidth="2">
             <path d="M19 10.5h-5.5V5h-3v5.5H5v3h5.5V19h3v-5.5H19v-3z" />
           </svg>
         </motion.div>
@@ -231,11 +231,11 @@ const Landing = ({ triggerLoader }) => {
           >
             <span style={{
               display: "inline-flex", alignItems: "center", gap: "0.5rem",
-              background: "rgba(37,99,235,0.15)", border: "1px solid rgba(37,99,235,0.3)",
-              color: "#60a5fa", padding: "6px 18px", borderRadius: 99,
+              background: "rgba(0,229,255,0.15)", border: "1px solid rgba(0,229,255,0.3)",
+              color: "#00E5FF", padding: "6px 18px", borderRadius: 99,
               fontSize: "0.8rem", fontWeight: 700, marginBottom: "1.75rem", letterSpacing: "0.05em",
             }}>
-              <Zap size={12} fill="#60a5fa" /> PillSync Live Portal
+              <Zap size={12} fill="#00E5FF" /> PillSync Live Portal
             </span>
           </motion.div>
 
@@ -290,7 +290,7 @@ const Landing = ({ triggerLoader }) => {
               }}
               style={{
                 padding: "0.9rem 2.25rem", borderRadius: 14,
-                background: "linear-gradient(135deg, #2563EB, #06B6D4)",
+                background: "linear-gradient(135deg, #00E5FF, #3B82F6)",
                 border: "none", cursor: "pointer", fontWeight: 700,
                 fontSize: "1rem", color: "#fff", fontFamily: "inherit",
                 boxShadow: "0 4px 18px rgba(37,99,235,0.45)",
@@ -353,15 +353,15 @@ const Landing = ({ triggerLoader }) => {
               transition={{ duration: 1.2, delay: idx * 0.1, ease: "easeInOut" }}
               whileHover={{ y: -6, scale: 1.03 }}
               style={{
-                background: "var(--bg-card)",
+                background: "#0B1729",
                 backdropFilter: "blur(12px)",
-                border: "1px solid var(--border)",
+                border: "1px solid rgba(0,229,255,0.15)",
                 borderRadius: 20, padding: "2rem",
                 boxShadow: "var(--shadow-sm)",
                 transition: "all 0.6s ease"
               }}
             >
-              <div style={{ width: 44, height: 44, borderRadius: 10, background: "rgba(37,99,235,0.08)", color: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
+              <div style={{ width: 44, height: 44, borderRadius: 10, background: "rgba(0,229,255,0.08)", color: "#00E5FF", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: "1.25rem" }}>
                 {feat.icon}
               </div>
               <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "0.5rem" }}>{feat.title}</h3>
@@ -372,29 +372,29 @@ const Landing = ({ triggerLoader }) => {
       </Section>
 
       {/* Developer Section */}
-      <div style={{ background: "var(--bg-primary)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }}>
+      <div style={{ background: "#081426", borderTop: "1px solid rgba(0,229,255,0.15)", borderBottom: "1px solid rgba(0,229,255,0.15)" }}>
         <Section style={{ padding: "4.5rem 2rem" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "2.5rem", alignItems: "center" }}>
             <div>
-              <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--primary)", marginBottom: "0.5rem" }}>Core Architect</p>
+              <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#00E5FF", marginBottom: "0.5rem" }}>Core Architect</p>
               <h2 style={{ fontSize: "2.25rem", fontWeight: 800, marginBottom: "1rem", letterSpacing: "-0.03em" }}>Developer Card</h2>
               
               <motion.div
                 whileHover={{ y: -4, scale: 1.01 }}
                 style={{
-                  background: "linear-gradient(135deg, rgba(37,99,235,0.05), rgba(6,182,212,0.05))",
-                  border: "1px solid var(--border)",
+                  background: "linear-gradient(135deg, rgba(0,229,255,0.05), rgba(59,130,246,0.05))",
+                  border: "1px solid rgba(0,229,255,0.15)",
                   borderRadius: 20, padding: "2rem",
                   transition: "all 0.5s ease"
                 }}
               >
-                <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "var(--primary)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>Developer</p>
+                <p style={{ fontSize: "0.7rem", fontWeight: 700, color: "#00E5FF", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "4px" }}>Developer</p>
                 <h3 style={{ fontSize: "1.4rem", fontWeight: 800, margin: 0, color: "var(--text-primary)" }}>Sukumar Karnam</h3>
                 
                 <p style={{ fontSize: "0.82rem", fontWeight: 600, color: "var(--text-light)", marginTop: "4px", marginBottom: "8px" }}>
                   BCA Student · Nalanda Degree College
                 </p>
-                <span style={{ display: "inline-block", fontSize: "0.7rem", fontWeight: 700, background: "rgba(6,182,212,0.12)", color: "#06B6D4", padding: "2px 8px", borderRadius: 99, marginBottom: "1rem" }}>
+                <span style={{ display: "inline-block", fontSize: "0.7rem", fontWeight: 700, background: "rgba(6,182,212,0.12)", color: "#3B82F6", padding: "2px 8px", borderRadius: 99, marginBottom: "1rem" }}>
                   Full Stack Developer
                 </span>
                 
@@ -416,8 +416,8 @@ const Landing = ({ triggerLoader }) => {
                   { name: "JWT Authentication", icon: <Lock size={16} /> },
                   { name: "Tailwind CSS", icon: <BookOpen size={16} /> }
                 ].map((tech) => (
-                  <div key={tech.name} style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "var(--bg-base)", padding: "10px 14px", borderRadius: 10, border: "1px solid var(--border)" }}>
-                    <div style={{ color: "var(--primary)" }}>{tech.icon}</div>
+                  <div key={tech.name} style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "#050B18", padding: "10px 14px", borderRadius: 10, border: "1px solid rgba(0,229,255,0.15)" }}>
+                    <div style={{ color: "#00E5FF" }}>{tech.icon}</div>
                     <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>{tech.name}</span>
                   </div>
                 ))}
@@ -438,7 +438,7 @@ const Landing = ({ triggerLoader }) => {
           <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "1.5rem", marginBottom: "2.5rem" }}>
             <div>
               <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.5rem" }}>
-                <Activity size={18} color="#2563EB" />
+                <Activity size={18} color="#00E5FF" />
                 <span style={{ fontSize: "1.1rem", fontWeight: 800, color: "white" }}>PillSync</span>
               </div>
               <p style={{ fontSize: "0.8rem", margin: 0 }}>Intelligent medicine reminder &amp; tracking portal.</p>
@@ -468,7 +468,7 @@ const Landing = ({ triggerLoader }) => {
           
           <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: "1.5rem", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem", fontSize: "0.8rem" }}>
             <span>© 2026 PillSync. Developed By Sukumar Karnam · Nalanda Degree College. All Rights Reserved.</span>
-            <span style={{ color: "var(--primary)", fontWeight: 600 }}>v2.0</span>
+            <span style={{ color: "#00E5FF", fontWeight: 600 }}>v2.0</span>
           </div>
         </div>
       </footer>

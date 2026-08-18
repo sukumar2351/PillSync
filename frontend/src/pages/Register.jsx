@@ -73,12 +73,12 @@ const Register = ({ triggerLoader }) => {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "var(--bg-base)", overflow: "hidden" }}>
+    <div style={{ display: "flex", minHeight: "100vh", background: "#050B18", overflow: "hidden" }}>
       
       {/* LEFT PANEL */}
       <div style={{
         width: "45%",
-        background: "linear-gradient(135deg, #0f0c29, #1a1040, #0c1a35)",
+        background: "linear-gradient(135deg, #081426, #050B18)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -86,13 +86,13 @@ const Register = ({ triggerLoader }) => {
         position: "relative",
         overflow: "hidden"
       }} className="register-left-panel">
-        <div style={{ position: "absolute", top: "15%", left: "10%", width: 250, height: 250, borderRadius: "50%", background: "rgba(37,99,235,0.12)", filter: "blur(70px)" }} />
-        <div style={{ position: "absolute", bottom: "15%", right: "10%", width: 200, height: 200, borderRadius: "50%", background: "rgba(6,182,212,0.1)", filter: "blur(60px)" }} />
+        <div style={{ position: "absolute", top: "15%", left: "10%", width: 250, height: 250, borderRadius: "50%", background: "rgba(0,229,255,0.12)", filter: "blur(70px)" }} />
+        <div style={{ position: "absolute", bottom: "15%", right: "10%", width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.1)", filter: "blur(60px)" }} />
 
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: "0.625rem", textDecoration: "none", zIndex: 5 }}>
           <div style={{
             width: 36, height: 36, borderRadius: 10,
-            background: "linear-gradient(135deg, #2563EB, #06B6D4)",
+            background: "linear-gradient(135deg, #00E5FF, #3B82F6)",
             display: "flex", alignItems: "center", justifyContent: "center"
           }}>
             <Activity size={18} color="white" />
@@ -117,7 +117,7 @@ const Register = ({ triggerLoader }) => {
               { icon: <Heart size={16} />, text: "Patient Wellness Focus" }
             ].map((item, idx) => (
               <div key={idx} style={{ display: "flex", alignItems: "center", gap: "0.75rem", color: "rgba(255,255,255,0.85)" }}>
-                <div style={{ color: "#06B6D4" }}>{item.icon}</div>
+                <div style={{ color: "#00E5FF" }}>{item.icon}</div>
                 <span style={{ fontSize: "0.95rem", fontWeight: 500 }}>{item.text}</span>
               </div>
             ))}
@@ -131,7 +131,7 @@ const Register = ({ triggerLoader }) => {
       </div>
 
       {/* RIGHT PANEL */}
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem", background: "var(--bg-base)" }}>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem", background: "#050B18" }}>
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -142,18 +142,18 @@ const Register = ({ triggerLoader }) => {
             maxWidth: 460,
             padding: "2.5rem",
             borderRadius: 24,
-            border: "1px solid var(--border)",
-            background: "var(--bg-card)",
-            boxShadow: "var(--shadow-lg)"
+            border: "1px solid rgba(0,229,255,0.15)",
+            background: "#0B1729",
+            boxShadow: "0 20px 50px rgba(0,0,0,0.5), 0 0 30px rgba(0,229,255,0.05)"
           }}
         >
           {success ? (
             <div style={{ textAlign: "center", padding: "1rem 0" }}>
-              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--success-light)", color: "var(--success)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem" }}>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: "rgba(34,197,94,0.1)", color: "#22C55E", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 1.5rem" }}>
                 <UserCheck size={32} />
               </div>
               <h2 style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: "0.75rem" }}>Registration Successful!</h2>
-              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginBottom: "2rem", lineHeight: 1.6 }}>
+              <p style={{ color: "#9FB3C8", fontSize: "0.9rem", marginBottom: "2rem", lineHeight: 1.6 }}>
                 Your PillSync account has been created. You can now login to access your customized dashboard.
               </p>
               <Link to="/login">
@@ -164,23 +164,23 @@ const Register = ({ triggerLoader }) => {
             <>
               <div style={{ marginBottom: "1.5rem" }}>
                 <h2 style={{ fontSize: "1.5rem", fontWeight: 800, marginBottom: "0.4rem" }}>Create Account</h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem" }}>Start managing your medications today</p>
+                <p style={{ color: "#9FB3C8", fontSize: "0.85rem" }}>Start managing your medications today</p>
               </div>
 
               {serverError && <div className="alert alert-danger" style={{ marginBottom: "1.25rem" }}>{serverError}</div>}
 
               <form onSubmit={handleSubmit} noValidate>
                 {/* Role Switcher */}
-                <div style={{ display: "flex", gap: "0.5rem", background: "var(--bg-hover)", padding: "4px", borderRadius: 10, marginBottom: "1.25rem" }}>
+                <div style={{ display: "flex", gap: "0.5rem", background: "rgba(0,229,255,0.05)", padding: "4px", borderRadius: 10, marginBottom: "1.25rem" }}>
                   <button
                     type="button"
                     onClick={() => setRole("patient")}
                     style={{
                       flex: 1, padding: "0.5rem", borderRadius: 8, border: "none", cursor: "pointer",
                       fontWeight: 600, fontSize: "0.85rem",
-                      background: role === "patient" ? "var(--bg-primary)" : "transparent",
-                      color: role === "patient" ? "var(--primary)" : "var(--text-secondary)",
-                      boxShadow: role === "patient" ? "var(--shadow-xs)" : "none",
+                      background: role === "patient" ? "rgba(0,229,255,0.1)" : "transparent",
+                      color: role === "patient" ? "#00E5FF" : "#9FB3C8",
+                      boxShadow: role === "patient" ? "0 0 10px rgba(0,229,255,0.2)" : "none",
                       transition: "all 0.2s"
                     }}
                   >Patient</button>
@@ -190,9 +190,9 @@ const Register = ({ triggerLoader }) => {
                     style={{
                       flex: 1, padding: "0.5rem", borderRadius: 8, border: "none", cursor: "pointer",
                       fontWeight: 600, fontSize: "0.85rem",
-                      background: role === "caregiver" ? "var(--bg-primary)" : "transparent",
-                      color: role === "caregiver" ? "var(--primary)" : "var(--text-secondary)",
-                      boxShadow: role === "caregiver" ? "var(--shadow-xs)" : "none",
+                      background: role === "caregiver" ? "rgba(0,229,255,0.1)" : "transparent",
+                      color: role === "caregiver" ? "#00E5FF" : "#9FB3C8",
+                      boxShadow: role === "caregiver" ? "0 0 10px rgba(0,229,255,0.2)" : "none",
                       transition: "all 0.2s"
                     }}
                   >Caregiver</button>
@@ -262,8 +262,8 @@ const Register = ({ triggerLoader }) => {
                 </button>
               </form>
 
-              <div style={{ marginTop: "1.5rem", textAlign: "center", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-                Already have an account? <Link to="/login" style={{ fontWeight: "600", color: "var(--primary)" }}>Login here</Link>
+              <div style={{ marginTop: "1.5rem", textAlign: "center", fontSize: "0.875rem", color: "#9FB3C8" }}>
+                Already have an account? <Link to="/login" style={{ fontWeight: "600", color: "#00E5FF" }}>Login here</Link>
               </div>
             </>
           )}

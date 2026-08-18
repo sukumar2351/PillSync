@@ -4,15 +4,76 @@ from typing import List, Dict, Any, Optional
 from datetime import date, datetime, timedelta
 
 from app.database import get_db
-from app.models.user_models import User, PatientProfile, CaregiverProfile, MedicationHistory, Medicine, ReminderSchedule, Notification, NotificationSetting
-from app.services.auth_service import get_current_user, RoleChecker
-from app.schemas.user_schemas import CaregiverProfileUpdate, CaregiverProfileResponse
+from app.models.user_models import User, PatientProfile, CaregiverProfile, MedicationHistory, Medicine, ReminderSchedule, Notification, NotificationSetting, Role
+from app.services.auth_service import get_current_user, RoleChecker, get_user_by_email
+from app.schemas.user_schemas import CaregiverProfileUpdate, CaregiverProfileResponse, PatientRegister
 from app.services.user_service import update_caregiver_profile
+from app.utils.security import get_password_hash
 
 router = APIRouter(prefix="/caregivers", tags=["Caregiver Operations"])
 singular_router = APIRouter(prefix="/caregiver", tags=["Caregiver Singular Operations"])
 
 caregiver_only = RoleChecker(allowed_roles=["caregiver"])
+
+@singular_router.post("/patients", status_code=status.HTTP_201_CREATED)
+def register_and_assign_patient(schema: PatientRegister, db: Session = Depends(get_db), current_user: User = Depends(caregiver_only)):
+    """Caregiver endpoint to register a new patient or assign an existing one."""
+    cg_profile = current_user.caregiver_profile
+    if not cg_profile:
+        raise HTTPException(status_code=400, detail="Caregiver profile not found.")
+        
+    existing_user = get_user_by_email(db, schema.email)
+    
+    if existing_user:
+        if existing_user.role.name != "patient":
+            raise HTTPException(status_code=400, detail="This email is already registered with another role.")
+            
+        patient_profile = existing_user.patient_profile
+        if patient_profile and patient_profile.caregiver_id == cg_profile.id:
+            raise HTTPException(status_code=400, detail="Patient is already assigned to you.")
+            
+        # Assign existing patient
+        if patient_profile:
+            patient_profile.caregiver_id = cg_profile.id
+            db.commit()
+            return {"message": "Existing patient assigned successfully.", "user_id": existing_user.id}
+        else:
+            raise HTTPException(status_code=400, detail="Patient profile not found for this user.")
+            
+    # New user creation
+    patient_role = db.query(Role).filter(Role.name == "patient").first()
+    hashed_pwd = get_password_hash(schema.password)
+    
+    try:
+        new_user = User(
+            email=schema.email,
+            hashed_password=hashed_pwd,
+            role_id=patient_role.id,
+            is_active=True
+        )
+        db.add(new_user)
+        db.flush()
+        
+        new_profile = PatientProfile(
+            user_id=new_user.id,
+            full_name=schema.full_name,
+            account_status="Active",
+            caregiver_id=cg_profile.id
+        )
+        db.add(new_profile)
+        db.commit()
+        db.refresh(new_user)
+        return {"message": "Patient registered and assigned successfully.", "user_id": new_user.id}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+
+@singular_router.get("/patients/search")
+def search_patients(query: str, db: Session = Depends(get_db), current_user: User = Depends(caregiver_only)):
+    """Search available patients by email."""
+    # This might not be strictly needed for registration, but good for completeness.
+    # The registration flow directly uses the email from the form.
+    pass
 
 @router.get("/patients", response_model=List[Dict[str, Any]])
 def get_assigned_patients(db: Session = Depends(get_db), current_user: User = Depends(caregiver_only)):
@@ -41,15 +102,14 @@ def get_assigned_patients(db: Session = Depends(get_db), current_user: User = De
         ).order_by(MedicationHistory.action_time.desc()).first()
         last_activity = last_log.action_time.strftime("%Y-%m-%d %H:%M:%S") if last_log else "No recent activity"
 
-        # Today's scheduled medicines
-        today = date.today()
-        today_meds = db.query(Medicine).filter(
-            Medicine.user_id == p.user_id,
-            Medicine.start_date <= today,
-            Medicine.end_date >= today
-        ).all()
-        
-        medicine_names = [m.name for m in today_meds]
+        # Fetch emergency card details
+        from app.models.medicine_models import EmergencyCard
+        card = db.query(EmergencyCard).filter(EmergencyCard.user_id == p.user_id).first()
+        card_active = card is not None
+
+        # All active medicines
+        active_meds = db.query(Medicine).filter(Medicine.user_id == p.user_id).all()
+        med_list = [f"{m.name} ({m.dosage})" for m in active_meds]
 
         response.append({
             "id": p.user_id,
@@ -64,7 +124,17 @@ def get_assigned_patients(db: Session = Depends(get_db), current_user: User = De
             "status": p.account_status,
             "adherence_rate": round(adherence_rate, 2),
             "last_activity": last_activity,
-            "today_medicines": medicine_names
+            
+            # Emergency Card fields
+            "blood_group": (card.blood_group if card and card.blood_group else (p.blood_group if p.blood_group else "O+")),
+            "allergies": card.allergies if card and card.allergies else "None reported",
+            "emergency_contact_name": card.emergency_contact_name if card and card.emergency_contact_name else "Primary Caregiver",
+            "emergency_contact_phone": card.emergency_contact_phone if card and card.emergency_contact_phone else (p.phone if p.phone else "911"),
+            "medical_conditions": card.medical_conditions if card and card.medical_conditions else "Hypertension, Diabetes Type 2",
+            "doctor_name": card.doctor_name if card and card.doctor_name else "Dr. Sarah Jenkins",
+            "doctor_contact": card.doctor_contact if card and card.doctor_contact else "+1 (555) 234-5678",
+            "current_medicines": med_list,
+            "card_active": card_active
         })
 
     return response

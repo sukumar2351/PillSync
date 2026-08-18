@@ -26,6 +26,13 @@ const CaregiverDashboard = ({ auth }) => {
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState("");
 
+  // Add Patient State
+  const [showAddPatient, setShowAddPatient] = useState(false);
+  const [patientForm, setPatientForm] = useState({ full_name: "", email: "", password: "", confirm_password: "" });
+  const [isSubmittingPatient, setIsSubmittingPatient] = useState(false);
+  const [patientModalError, setPatientModalError] = useState("");
+  const [patientModalSuccess, setPatientModalSuccess] = useState("");
+
   useEffect(() => {
     const loadDashboardData = async () => {
       try {
@@ -84,20 +91,54 @@ const CaregiverDashboard = ({ auth }) => {
     setCurrentPage(1);
   };
 
+  const handleAddPatient = async (e) => {
+    e.preventDefault();
+    setPatientModalError("");
+    setPatientModalSuccess("");
+
+    if (patientForm.password !== patientForm.confirm_password) {
+      setPatientModalError("Passwords do not match.");
+      return;
+    }
+    if (patientForm.password.length < 6) {
+      setPatientModalError("Password must be at least 6 characters.");
+      return;
+    }
+
+    setIsSubmittingPatient(true);
+    try {
+      const response = await caregiverService.registerPatient({
+        full_name: patientForm.full_name,
+        email: patientForm.email,
+        password: patientForm.password
+      });
+      setPatientModalSuccess(response.message || "Patient registered successfully.");
+      
+      const patientsData = await caregiverService.getAssignedPatients();
+      setPatients(patientsData);
+      const statsData = await caregiverService.getDashboardSummary();
+      setDashboardStats(statsData);
+
+      setTimeout(() => {
+        setShowAddPatient(false);
+        setPatientForm({ full_name: "", email: "", password: "", confirm_password: "" });
+        setPatientModalSuccess("");
+      }, 1500);
+    } catch (err) {
+      setPatientModalError(err.response?.data?.detail || "Failed to register patient.");
+    } finally {
+      setIsSubmittingPatient(false);
+    }
+  };
+
   if (isLoading) {
     return (
-      <div className="app-container">
-        <Sidebar role={auth.role} email={auth.email} />
-        <div className="main-content" style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto" }}>
-          <Navbar pageTitle="Caregiver Dashboard" />
-          <div style={{ padding: "2rem", maxWidth: "1400px", margin: "0 auto", width: "100%" }}>
-            <div className="skeleton" style={{ height: "120px", borderRadius: "20px", marginBottom: "2rem" }} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1.25rem", marginBottom: "2rem" }}>
-              {[...Array(4)].map((_, i) => <div key={i} className="skeleton" style={{ height: "100px", borderRadius: "14px" }} />)}
-            </div>
-            <div className="skeleton" style={{ height: "350px", borderRadius: "20px" }} />
-          </div>
+      <div style={{ padding: "2rem", maxWidth: "1400px", margin: "0 auto", width: "100%" }}>
+        <div className="skeleton" style={{ height: "120px", borderRadius: "20px", marginBottom: "2rem" }} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "1.25rem", marginBottom: "2rem" }}>
+          {[...Array(4)].map((_, i) => <div key={i} className="skeleton" style={{ height: "100px", borderRadius: "14px" }} />)}
         </div>
+        <div className="skeleton" style={{ height: "350px", borderRadius: "20px" }} />
       </div>
     );
   }
@@ -134,444 +175,392 @@ const CaregiverDashboard = ({ auth }) => {
   const paginatedPatients = sortedPatients.slice(indexOfFirstItem, indexOfLastItem);
 
   return (
-    <div className="app-container" style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
-      <Sidebar role={auth.role} email={auth.email} />
-      
-      <div className="main-content" style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto" }}>
-        <Navbar pageTitle="Caregiver Dashboard" />
+    <>
+      <div style={{ maxWidth: "1440px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
         
-        <main className="content-area" style={{ padding: "2rem" }}>
-          {errorMsg && <div className="alert alert-danger">{errorMsg}</div>}
-          
-          <div className="page-section stagger-1 welcome-banner card" style={{ borderLeft: "4px solid var(--primary-color)", marginBottom: "2rem" }}
-          >
-            <h2>Welcome back, {profile.full_name || "Caregiver"}!</h2>
-            <p>You are logged into your Caregiver home dashboard. Below is your profile and assigned patient roster.</p>
+        {errorMsg && (
+          <div className="alert alert-danger stagger-1" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg("")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: "2px" }}><X size={16} /></button>
           </div>
+        )}
 
-          <div className="page-section stagger-2 grid grid-cols-2" style={{ gap: "1.5rem", marginBottom: "2rem" }}>
-            {/* Profile Information Card */}
-            <div className="card">
-              <h3 className="card-title">Caregiver Profile</h3>
-              <div className="info-list">
-                <div className="info-item">
-                  <span className="info-label">Name:</span>
-                  <span className="info-val">{profile.full_name || "Not provided"}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Email:</span>
-                  <span className="info-val">{userData?.email}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Role:</span>
-                  <span className="info-val capitalize">{userData?.role}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Phone:</span>
-                  <span className="info-val">{profile.phone || "—"}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Gender:</span>
-                  <span className="info-val capitalize">{profile.gender || "—"}</span>
-                </div>
-                <div className="info-item">
-                  <span className="info-label">Account Status:</span>
-                  <span className={`badge ${profile.account_status === "Active" ? "badge-success" : "badge-secondary"}`}>
+        {/* ═══════════════════════════════════════════════════════
+            HERO WELCOME HEADER
+        ═══════════════════════════════════════════════════════ */}
+        <div className="stagger-1" style={{
+          background: "linear-gradient(135deg, #0a1628 0%, #0d2240 50%, #0a1a35 100%)",
+          border: "1px solid rgba(0,229,255,0.18)",
+          borderRadius: "16px",
+          padding: "1.75rem 2rem",
+          position: "relative",
+          overflow: "hidden",
+          boxShadow: "0 0 30px rgba(0,229,255,0.06)",
+        }}>
+          <div style={{ position: "absolute", top: -60, right: -40, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle, rgba(0,229,255,0.07) 0%, transparent 70%)", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", bottom: -50, left: "30%", width: 160, height: 160, borderRadius: "50%", background: "radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1.25rem", position: "relative", zIndex: 1 }}>
+            <div>
+              <div style={{ fontSize: "0.7rem", fontWeight: 700, color: "#00E5FF", letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: "0.5rem" }}>
+                Caregiver Portal — Dashboard
+              </div>
+              <h1 style={{ margin: 0, fontSize: "1.75rem", fontWeight: 800, color: "#F5FAFF", letterSpacing: "-0.03em" }}>
+                Welcome back, <span style={{ color: "#00E5FF" }}>{profile.full_name || "Caregiver"}</span>
+              </h1>
+              <p style={{ margin: "0.5rem 0 0", color: "#7A8FA0", fontSize: "0.9rem" }}>
+                You are managing <strong style={{ color: "#00E5FF" }}>{patients.length}</strong> assigned patients.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ═══════════════════════════════════════════════════════
+            CAREGIVER PROFILE CARDS
+        ═══════════════════════════════════════════════════════ */}
+        <div className="stagger-2 grid grid-cols-2" style={{ gap: "1.25rem" }}>
+          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.14)", borderRadius: "14px", padding: "1.5rem" }}>
+            <h3 style={{ margin: "0 0 1.25rem", fontSize: "0.85rem", fontWeight: 700, color: "#9FB3C8", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <Shield size={16} style={{ color: "#00E5FF" }} /> Caregiver Profile
+            </h3>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div><span style={{ display: "block", fontSize: "0.7rem", color: "#526070", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.2rem" }}>Name</span><div style={{ fontSize: "0.9rem", color: "#E8F4FF", fontWeight: 600 }}>{profile.full_name || "Not provided"}</div></div>
+              <div><span style={{ display: "block", fontSize: "0.7rem", color: "#526070", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.2rem" }}>Email</span><div style={{ fontSize: "0.9rem", color: "#E8F4FF", fontWeight: 600 }}>{userData?.email}</div></div>
+              <div><span style={{ display: "block", fontSize: "0.7rem", color: "#526070", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.2rem" }}>Phone</span><div style={{ fontSize: "0.9rem", color: "#E8F4FF", fontWeight: 600 }}>{profile.phone || "—"}</div></div>
+              <div><span style={{ display: "block", fontSize: "0.7rem", color: "#526070", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.2rem" }}>Status</span>
+                <div style={{ marginTop: "0.2rem" }}>
+                  <span style={{ fontSize: "0.7rem", fontWeight: 700, padding: "3px 9px", borderRadius: "99px", background: profile.account_status === "Active" ? "rgba(34,197,94,0.1)" : "rgba(100,116,139,0.1)", color: profile.account_status === "Active" ? "#22C55E" : "#64748b" }}>
                     {profile.account_status || "Active"}
                   </span>
                 </div>
               </div>
             </div>
+          </div>
+          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.14)", borderRadius: "14px", padding: "1.5rem" }}>
+            <h3 style={{ margin: "0 0 1.25rem", fontSize: "0.85rem", fontWeight: 700, color: "#9FB3C8", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <Shield size={16} style={{ color: "#3B82F6" }} /> Additional Details
+            </h3>
+            <div><span style={{ display: "block", fontSize: "0.7rem", color: "#526070", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700, marginBottom: "0.2rem" }}>Home / Office Address</span><div style={{ fontSize: "0.9rem", color: "#E8F4FF", fontWeight: 600, lineHeight: 1.5 }}>{profile.address || "No address provided."}</div></div>
+          </div>
+        </div>
 
-            {/* Profile Meta Details Card */}
-            <div className="card">
-              <h3 className="card-title">Address Information</h3>
-              <div className="info-list">
-                <div className="info-item-block">
-                  <span className="info-label-block">Home/Office Address</span>
-                  <p className="info-val-block">{profile.address || "No address provided."}</p>
-                </div>
+        {/* ═══════════════════════════════════════════════════════
+            ASSIGNED PATIENTS TABLE
+        ═══════════════════════════════════════════════════════ */}
+        <div className="stagger-3" id="patients">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.1rem", flexWrap: "wrap", gap: "0.75rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <div style={{ width: 3, height: 20, background: "linear-gradient(180deg, #8B5CF6, #3B82F6)", borderRadius: "2px", boxShadow: "0 0 8px rgba(139,92,246,0.4)" }} />
+              <h2 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#C8DCF0" }}>ASSIGNED PATIENTS</h2>
+              <div style={{ padding: "0.5rem 1rem", background: "rgba(34,197,94,0.1)", border: "1px solid rgba(34,197,94,0.2)", borderRadius: "8px", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#22C55E", boxShadow: "0 0 8px #22C55E" }}></div>
+                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#22C55E" }}>Caregiver Active</span>
               </div>
+            </div>
+            
+            <div style={{ marginTop: "1rem" }}>
+              <button 
+                onClick={() => setShowAddPatient(true)}
+                className="btn btn-primary"
+                style={{
+                  background: "linear-gradient(90deg, #8B5CF6, #3B82F6)",
+                  border: "none",
+                  fontWeight: 600,
+                  fontSize: "0.85rem",
+                  padding: "0.5rem 1.25rem",
+                  color: "#fff",
+                  boxShadow: "0 0 15px rgba(139,92,246,0.3)"
+                }}
+              >
+                + Add Patient
+              </button>
             </div>
           </div>
 
-          {/* Assigned Patients Table */}
-          <div className="card" style={{ padding: "2rem", borderRadius: "16px" }}>
-            <h3 className="card-title" style={{ marginBottom: "1.5rem", fontWeight: 800 }}>Assigned Patients</h3>
-            
-            {/* Table Search & Pagination Toolbar */}
-            <div className="table-toolbar" style={{ marginBottom: "1rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div className="search-input-wrapper" style={{ display: "flex", alignItems: "center", gap: "0.5rem", background: "var(--bg-secondary)", padding: "0.4rem 1rem", borderRadius: "10px", border: "1px solid var(--border)", width: "300px" }}>
-                <input
-                  type="text"
-                  placeholder="Search patients..."
-                  className="form-input search-field"
-                  value={searchTerm}
-                  onChange={(e) => {
-                    setSearchTerm(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                  style={{ border: "none", background: "transparent", width: "100%", outline: "none" }}
-                />
-              </div>
-
-              {totalPages > 1 && (
-                <div className="pagination-controls" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span className="page-info" style={{ fontSize: "0.8rem", color: "var(--text-light)" }}>
-                    Showing {indexOfFirstItem + 1} - {Math.min(indexOfLastItem, sortedPatients.length)} of {sortedPatients.length}
-                  </span>
-                  <button
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={pageToRender === 1}
-                    className="btn-page"
-                    style={{ padding: "0.3rem 0.75rem", borderRadius: "8px", cursor: "pointer" }}
-                  >
-                    Prev
-                  </button>
-                  <button
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                    disabled={pageToRender === totalPages}
-                    className="btn-page"
-                    style={{ padding: "0.3rem 0.75rem", borderRadius: "8px", cursor: "pointer" }}
-                  >
-                    Next
-                  </button>
-                </div>
-              )}
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginBottom: "1rem", justifyContent: "space-between" }}>
+            <div style={{ position: "relative", flex: 1, minWidth: "180px", maxWidth: "300px" }}>
+              <input
+                type="text"
+                placeholder="Search patients..."
+                value={searchTerm}
+                onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+                className="form-input"
+              />
             </div>
+            
+            {totalPages > 1 && (
+              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                <span style={{ fontSize: "0.8rem", color: "#526070" }}>
+                  Showing {indexOfFirstItem + 1} - {Math.min(indexOfLastItem, sortedPatients.length)} of {sortedPatients.length}
+                </span>
+                <button
+                  onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+                  disabled={pageToRender === 1}
+                  className="btn btn-secondary btn-sm"
+                >
+                  Prev
+                </button>
+                <button
+                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+                  disabled={pageToRender === totalPages}
+                  className="btn btn-secondary btn-sm"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </div>
 
-            <div className="table-container">
+          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.14)", borderRadius: "14px", overflow: "hidden" }}>
+            <div className="table-container compact-table">
               <table className="table">
                 <thead>
                   <tr>
-                    <th onClick={() => handleSort("id")} style={{ cursor: "pointer" }}>
-                      Patient ID {sortField === "id" && (sortOrder === "asc" ? "▲" : "▼")}
-                    </th>
-                    <th onClick={() => handleSort("name")} style={{ cursor: "pointer" }}>
-                      Patient Name {sortField === "name" && (sortOrder === "asc" ? "▲" : "▼")}
-                    </th>
-                    <th>Age</th>
-                    <th>Blood Group</th>
-                    <th>Phone Number</th>
-                    <th>Status</th>
-                    <th style={{ textAlign: "right" }}>Action</th>
+                    <th onClick={() => handleSort("id")} style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", cursor: "pointer" }}>Patient ID {sortField === "id" && (sortOrder === "asc" ? "▲" : "▼")}</th>
+                    <th onClick={() => handleSort("name")} style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", cursor: "pointer" }}>Name {sortField === "name" && (sortOrder === "asc" ? "▲" : "▼")}</th>
+                    <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)" }}>Age</th>
+                    <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)" }}>Blood Group</th>
+                    <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)" }}>Phone</th>
+                    <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)" }}>Status</th>
+                    <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textAlign: "right" }}>Action</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedPatients.map((pat) => (
-                    <tr key={pat.id}>
-                      <td>#{pat.id}</td>
-                      <td><strong>{pat.name}</strong></td>
-                      <td>{pat.age}</td>
-                      <td>{pat.bloodGroup || "—"}</td>
-                      <td>{pat.phone || "—"}</td>
-                      <td>
-                        <span className={`badge ${pat.status === "Active" ? "badge-success" : "badge-secondary"}`}>
-                          {pat.status}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: "right" }}>
-                        <button
-                          className="btn btn-primary"
-                          onClick={() => handleOpenHistory(pat.id)}
-                          style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", padding: "0.4rem 1rem", fontSize: "0.82rem", borderRadius: "8px" }}
-                        >
-                          <Eye size={14} />
-                          <span>View History</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {paginatedPatients.length === 0 && (
+                  {paginatedPatients.length === 0 ? (
                     <tr>
-                      <td colSpan="7" style={{ textAlign: "center", padding: "1.5rem" }}>No matching patients found.</td>
+                      <td colSpan={7} style={{ padding: "3rem", textAlign: "center", color: "#526070", borderBottom: "none" }}>No matching patients found.</td>
                     </tr>
+                  ) : (
+                    paginatedPatients.map((pat, idx) => (
+                      <tr key={pat.id} style={{ borderColor: "rgba(0,229,255,0.06)", background: idx % 2 === 0 ? "transparent" : "rgba(0,229,255,0.01)" }}>
+                        <td style={{ color: "#7A8FA0" }}>#{pat.id}</td>
+                        <td>
+                          <div style={{ fontWeight: 700, fontSize: "0.875rem", color: "#E8F4FF" }}>{pat.name}</div>
+                        </td>
+                        <td style={{ color: "#7A8FA0" }}>{pat.age}</td>
+                        <td style={{ color: "#7A8FA0" }}>{pat.bloodGroup || "—"}</td>
+                        <td style={{ color: "#7A8FA0" }}>{pat.phone || "—"}</td>
+                        <td>
+                          <span style={{ fontSize: "0.7rem", fontWeight: 700, padding: "3px 9px", borderRadius: "99px", background: pat.status === "Active" ? "rgba(34,197,94,0.1)" : "rgba(100,116,139,0.1)", color: pat.status === "Active" ? "#22C55E" : "#64748b" }}>
+                            {pat.status}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: "right" }}>
+                          <button
+                            onClick={() => handleOpenHistory(pat.id)}
+                            style={{ padding: "4px 10px", fontSize: "0.72rem", fontWeight: 600, borderRadius: "7px", background: "rgba(0,229,255,0.08)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: "3px", transition: "all 0.12s ease" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(0,229,255,0.15)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(0,229,255,0.08)"; }}
+                          >
+                            <Eye size={11} /> View History
+                          </button>
+                        </td>
+                      </tr>
+                    ))
                   )}
                 </tbody>
               </table>
             </div>
           </div>
-        </main>
-      </div>
+        </div>
 
-      {/* Slide-over Right Panel Modal Dialog (Framer Motion) */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 1000,
-              background: "rgba(15, 23, 42, 0.4)",
-              backdropFilter: "blur(8px)",
-              display: "flex",
-              justifyContent: "flex-end"
-            }}
-            onClick={handleCloseHistory}
-          >
+        {/* ═══════════════════════════════════════════════════════
+            SLIDE OVER RIGHT PANEL
+        ═══════════════════════════════════════════════════════ */}
+        <AnimatePresence>
+          {isModalOpen && (
             <motion.div
-              initial={{ x: "100%", opacity: 0.95 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "100%", opacity: 0.95 }}
-              transition={{ type: "spring", damping: 30, stiffness: 200 }}
-              style={{
-                width: "100%",
-                maxWidth: "680px",
-                height: "100vh",
-                background: "var(--bg-card)",
-                boxShadow: "-10px 0 30px rgba(0, 0, 0, 0.15)",
-                display: "flex",
-                flexDirection: "column",
-                overflow: "hidden",
-                borderLeft: "1px solid var(--border)"
-              }}
-              onClick={(e) => e.stopPropagation()}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", display: "flex", justifyContent: "flex-end" }}
+              onClick={handleCloseHistory}
             >
-              {/* Header */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid var(--border)", background: "var(--bg-secondary)" }}>
-                <div>
-                  <h3 style={{ margin: 0, fontWeight: 850, fontSize: "1.25rem", color: "var(--text-primary)" }}>Medication Compliance Report</h3>
-                  <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--text-light)" }}>Comprehensive clinical compliance record logs</p>
-                </div>
-                <button
-                  onClick={handleCloseHistory}
-                  style={{ background: "transparent", border: "none", color: "var(--text-primary)", cursor: "pointer", padding: "4px" }}
-                >
-                  <X size={22} />
-                </button>
-              </div>
-
-              {/* Scrollable details content */}
-              <div style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
-                {loadingDetail && (
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: "1rem" }}>
-                    <div className="spinner" />
-                    <span style={{ fontSize: "0.85rem", color: "var(--text-light)" }}>Loading patient clinical logs...</span>
+              <motion.div
+                initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }}
+                transition={{ type: "spring", damping: 30, stiffness: 200 }}
+                style={{ width: "100%", maxWidth: "680px", height: "100vh", background: "#0B1729", boxShadow: "-10px 0 30px rgba(0,0,0,0.5)", display: "flex", flexDirection: "column", overflow: "hidden", borderLeft: "1px solid rgba(0,229,255,0.15)" }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Header */}
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "1.5rem 2rem", borderBottom: "1px solid rgba(0,229,255,0.1)", background: "#081426" }}>
+                  <div>
+                    <h3 style={{ margin: 0, fontWeight: 800, fontSize: "1.1rem", color: "#F5FAFF" }}>Medication Compliance Report</h3>
+                    <p style={{ margin: 0, fontSize: "0.75rem", color: "#526070" }}>Comprehensive clinical compliance record logs</p>
                   </div>
-                )}
+                  <button onClick={handleCloseHistory} style={{ background: "transparent", border: "none", color: "#526070", cursor: "pointer", padding: "4px" }} onMouseEnter={(e) => e.currentTarget.style.color = "#00E5FF"} onMouseLeave={(e) => e.currentTarget.style.color = "#526070"}>
+                    <X size={22} />
+                  </button>
+                </div>
 
-                {detailError && (
-                  <div className="alert alert-danger">{detailError}</div>
-                )}
-
-                {!loadingDetail && !detailError && patientDetail && (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
-                    
-                    {/* Patient Details */}
-                    <div className="card" style={{ background: "rgba(255, 255, 255, 0.02)", border: "1px solid var(--border)", padding: "1.5rem", borderRadius: "12px" }}>
-                      <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--primary)" }}>Patient Details</h4>
-                      <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", marginBottom: "1.5rem" }}>
-                        {patientDetail.patient.profile_photo ? (
-                          <img
-                            src={patientDetail.patient.profile_photo}
-                            alt="Patient profile"
-                            style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover", border: "2px solid var(--primary)" }}
-                          />
-                        ) : (
-                          <div style={{ width: "80px", height: "80px", borderRadius: "50%", background: "var(--primary-light)", color: "var(--primary)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "bold", fontSize: "1.5rem" }}>
-                            {patientDetail.patient.name.charAt(0)}
-                          </div>
-                        )}
-                        <div>
-                          <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800 }}>{patientDetail.patient.name}</h3>
-                          <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>ID: #{patientDetail.patient.id} | {patientDetail.patient.email}</span>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2" style={{ gap: "1rem 1.5rem", fontSize: "0.85rem" }}>
-                        <div>
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Age</span>
-                          <strong>{patientDetail.patient.age} yrs</strong>
-                        </div>
-                        <div>
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Gender</span>
-                          <strong style={{ textTransform: "capitalize" }}>{patientDetail.patient.gender || "—"}</strong>
-                        </div>
-                        <div>
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Blood Group</span>
-                          <strong>{patientDetail.patient.bloodGroup || "—"}</strong>
-                        </div>
-                        <div>
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Phone Number</span>
-                          <strong>{patientDetail.patient.phone || "—"}</strong>
-                        </div>
-                        <div className="grid-span-2">
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Address</span>
-                          <strong>{patientDetail.patient.address || "—"}</strong>
-                        </div>
-                        <div className="grid-span-2">
-                          <span style={{ color: "var(--text-light)", display: "block" }}>Emergency Contact</span>
-                          <strong>{patientDetail.patient.emergency_contact || "—"}</strong>
-                        </div>
-                      </div>
+                {/* Scrollable Content */}
+                <div style={{ flex: 1, overflowY: "auto", padding: "2rem" }}>
+                  {loadingDetail && (
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", gap: "1rem" }}>
+                      <div className="spinner" />
+                      <span style={{ fontSize: "0.85rem", color: "#526070" }}>Loading patient clinical logs...</span>
                     </div>
+                  )}
 
-                    {/* Adherence Statistics */}
-                    <div className="card" style={{ padding: "1.5rem", borderRadius: "12px" }}>
-                      <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--accent)" }}>Statistics</h4>
-                      <div className="grid grid-cols-4" style={{ gap: "1rem", textAlign: "center" }}>
-                        <div style={{ background: "var(--bg-secondary)", padding: "0.75rem", borderRadius: "8px" }}>
-                          <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Weekly Adherence</span>
-                          <strong style={{ fontSize: "1.1rem" }}>{patientDetail.adherence.weekly_rate}%</strong>
-                        </div>
-                        <div style={{ background: "var(--bg-secondary)", padding: "0.75rem", borderRadius: "8px" }}>
-                          <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Monthly Adherence</span>
-                          <strong style={{ fontSize: "1.1rem" }}>{patientDetail.adherence.monthly_rate}%</strong>
-                        </div>
-                        <div style={{ background: "var(--bg-secondary)", padding: "0.75rem", borderRadius: "8px" }}>
-                          <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Missed Dose Count</span>
-                          <strong style={{ fontSize: "1.1rem", color: "var(--error-color)" }}>{patientDetail.adherence.total_missed}</strong>
-                        </div>
-                        <div style={{ background: "var(--bg-secondary)", padding: "0.75rem", borderRadius: "8px" }}>
-                          <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Completion %</span>
-                          <strong style={{ fontSize: "1.1rem", color: "var(--primary)" }}>{patientDetail.adherence.completion_rate}%</strong>
-                        </div>
-                      </div>
-                    </div>
+                  {detailError && <div className="alert alert-danger">{detailError}</div>}
 
-                    {/* Notifications preferences */}
-                    <div className="card" style={{ padding: "1.5rem", borderRadius: "12px" }}>
-                      <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--primary)" }}>Notifications</h4>
-                      <div className="grid grid-cols-3" style={{ gap: "1rem", fontSize: "0.85rem" }}>
-                        <div style={{ display: "flex", flexDirection: "column" }}>
-                          <span style={{ color: "var(--text-light)", fontSize: "0.7rem" }}>Browser Notification Status</span>
-                          <strong>{patientDetail.notifications.browser_notifications}</strong>
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column" }}>
-                          <span style={{ color: "var(--text-light)", fontSize: "0.7rem" }}>Email Reminder Status</span>
-                          <strong>{patientDetail.notifications.email_reminder_status}</strong>
-                        </div>
-                        <div style={{ display: "flex", flexDirection: "column" }}>
-                          <span style={{ color: "var(--text-light)", fontSize: "0.7rem" }}>Last Reminder Sent</span>
-                          <strong>{patientDetail.notifications.last_reminder_sent}</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Today's Status */}
-                    <div className="card" style={{ padding: "1.5rem", borderRadius: "12px" }}>
-                      <h4 style={{ margin: "0 0 1rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>Today's Status</h4>
+                  {!loadingDetail && !detailError && patientDetail && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
                       
-                      <div style={{ display: "flex", flexDirection: "column", gap: "1rem", fontSize: "0.85rem" }}>
-                        <div>
-                          <span style={{ color: "var(--text-light)", display: "block", marginBottom: "4px" }}>Today's Medicines</span>
-                          {patientDetail.today_summary.today_medicines.length === 0 ? (
-                            <span style={{ color: "var(--text-light)" }}>None scheduled today</span>
+                      {/* Patient Details */}
+                      <div style={{ background: "#081426", border: "1px solid rgba(0,229,255,0.1)", padding: "1.5rem", borderRadius: "14px" }}>
+                        <h4 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 700, color: "#00E5FF" }}>Patient Details</h4>
+                        <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", marginBottom: "1.5rem" }}>
+                          {patientDetail.patient.profile_photo ? (
+                            <img src={patientDetail.patient.profile_photo} alt="Patient profile" style={{ width: 64, height: 64, borderRadius: "50%", objectFit: "cover", border: "2px solid #00E5FF" }} />
                           ) : (
-                            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                              {patientDetail.today_summary.today_medicines.map((m, idx) => (
-                                <span key={idx} style={{ background: "var(--bg-secondary)", padding: "4px 10px", borderRadius: "6px", border: "1px solid var(--border)", fontSize: "0.8rem" }}>{m}</span>
-                              ))}
+                            <div style={{ width: 64, height: 64, borderRadius: "50%", background: "linear-gradient(135deg, #1e40af, #00E5FF)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "1.5rem", boxShadow: "0 0 12px rgba(0,229,255,0.3)" }}>
+                              {patientDetail.patient.name.charAt(0)}
                             </div>
                           )}
+                          <div>
+                            <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 800, color: "#F5FAFF" }}>{patientDetail.patient.name}</h3>
+                            <span style={{ fontSize: "0.75rem", color: "#526070" }}>ID: #{patientDetail.patient.id} | {patientDetail.patient.email}</span>
+                          </div>
                         </div>
 
-                        <div className="grid grid-cols-4" style={{ gap: "1rem" }}>
-                          <div style={{ borderLeft: "3px solid var(--success-color)", paddingLeft: "8px" }}>
-                            <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Completed</span>
-                            <strong>{patientDetail.today_summary.completed.length} Dose(s)</strong>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem 1.5rem", fontSize: "0.85rem" }}>
+                          <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Age</span><strong style={{ color: "#E8F4FF" }}>{patientDetail.patient.age} yrs</strong></div>
+                          <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Gender</span><strong style={{ color: "#E8F4FF", textTransform: "capitalize" }}>{patientDetail.patient.gender || "—"}</strong></div>
+                          <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Blood Group</span><strong style={{ color: "#E8F4FF" }}>{patientDetail.patient.bloodGroup || "—"}</strong></div>
+                          <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Phone</span><strong style={{ color: "#E8F4FF" }}>{patientDetail.patient.phone || "—"}</strong></div>
+                          <div style={{ gridColumn: "1 / -1" }}><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Address</span><strong style={{ color: "#E8F4FF" }}>{patientDetail.patient.address || "—"}</strong></div>
+                          <div style={{ gridColumn: "1 / -1" }}><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Emergency Contact</span><strong style={{ color: "#E8F4FF" }}>{patientDetail.patient.emergency_contact || "—"}</strong></div>
+                        </div>
+                      </div>
+
+                      {/* Adherence Stats */}
+                      <div style={{ background: "#081426", border: "1px solid rgba(0,229,255,0.1)", padding: "1.5rem", borderRadius: "14px" }}>
+                        <h4 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 700, color: "#00E5FF" }}>Statistics</h4>
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "1rem", textAlign: "center" }}>
+                          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.08)", padding: "1rem 0.5rem", borderRadius: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block", marginBottom: "0.4rem" }}>Weekly</span>
+                            <strong style={{ fontSize: "1.2rem", color: "#F5FAFF" }}>{patientDetail.adherence.weekly_rate}%</strong>
                           </div>
-                          <div style={{ borderLeft: "3px solid var(--warning)", paddingLeft: "8px" }}>
-                            <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Pending</span>
-                            <strong>{patientDetail.today_summary.pending.length} Dose(s)</strong>
+                          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.08)", padding: "1rem 0.5rem", borderRadius: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block", marginBottom: "0.4rem" }}>Monthly</span>
+                            <strong style={{ fontSize: "1.2rem", color: "#F5FAFF" }}>{patientDetail.adherence.monthly_rate}%</strong>
                           </div>
-                          <div style={{ borderLeft: "3px solid var(--error-color)", paddingLeft: "8px" }}>
-                            <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Missed</span>
-                            <strong>{patientDetail.today_summary.missed.length} Dose(s)</strong>
+                          <div style={{ background: "#0B1729", border: "1px solid rgba(239,68,68,0.15)", padding: "1rem 0.5rem", borderRadius: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block", marginBottom: "0.4rem" }}>Missed</span>
+                            <strong style={{ fontSize: "1.2rem", color: "#EF4444" }}>{patientDetail.adherence.total_missed}</strong>
                           </div>
-                          <div style={{ borderLeft: "3px solid var(--accent)", paddingLeft: "8px" }}>
-                            <span style={{ fontSize: "0.7rem", color: "var(--text-light)", display: "block" }}>Upcoming</span>
-                            <strong>{patientDetail.today_summary.upcoming.length} Dose(s)</strong>
+                          <div style={{ background: "#0B1729", border: "1px solid rgba(34,197,94,0.15)", padding: "1rem 0.5rem", borderRadius: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block", marginBottom: "0.4rem" }}>Complete</span>
+                            <strong style={{ fontSize: "1.2rem", color: "#22C55E" }}>{patientDetail.adherence.completion_rate}%</strong>
                           </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Medicine Details */}
-                    <div>
-                      <h4 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>Medicine Details</h4>
-                      {patientDetail.medicines.length === 0 ? (
-                        <p style={{ fontSize: "0.82rem", color: "var(--text-light)" }}>No medicines registered for this patient.</p>
-                      ) : (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                          {patientDetail.medicines.map((m) => (
-                            <div key={m.id} style={{ background: "var(--bg-secondary)", border: "1px solid var(--border)", borderRadius: "10px", padding: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-                              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <strong style={{ fontSize: "0.95rem" }}>{m.name}</strong>
-                                <span className="badge badge-primary">{m.dosage}</span>
-                              </div>
-                              <div className="grid grid-cols-3" style={{ fontSize: "0.8rem", gap: "0.5rem" }}>
-                                <div>
-                                  <span style={{ color: "var(--text-light)" }}>Frequency:</span> <strong>{m.frequency}</strong>
-                                </div>
-                                <div>
-                                  <span style={{ color: "var(--text-light)" }}>Relationship:</span> <strong>{m.food_relationship}</strong>
-                                </div>
-                                <div>
-                                  <span style={{ color: "var(--text-light)" }}>Active Span:</span> <strong>{m.start_date} to {m.end_date}</strong>
-                                </div>
-                              </div>
-                              <div style={{ fontSize: "0.78rem", color: "var(--text-light)", borderTop: "1px dashed var(--border)", paddingTop: "0.4rem" }}>
-                                <strong>Instructions:</strong> {m.instructions}
-                              </div>
-                            </div>
-                          ))}
+                      {/* Today Status */}
+                      <div style={{ background: "#081426", border: "1px solid rgba(0,229,255,0.1)", padding: "1.5rem", borderRadius: "14px" }}>
+                        <h4 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 700, color: "#00E5FF" }}>Today's Status</h4>
+                        
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "1rem" }}>
+                          <div style={{ borderLeft: "3px solid #22C55E", paddingLeft: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block" }}>Completed</span>
+                            <strong style={{ color: "#E8F4FF", fontSize: "1.1rem" }}>{patientDetail.today_summary.completed.length}</strong>
+                          </div>
+                          <div style={{ borderLeft: "3px solid #F59E0B", paddingLeft: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block" }}>Pending</span>
+                            <strong style={{ color: "#E8F4FF", fontSize: "1.1rem" }}>{patientDetail.today_summary.pending.length}</strong>
+                          </div>
+                          <div style={{ borderLeft: "3px solid #EF4444", paddingLeft: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block" }}>Missed</span>
+                            <strong style={{ color: "#E8F4FF", fontSize: "1.1rem" }}>{patientDetail.today_summary.missed.length}</strong>
+                          </div>
+                          <div style={{ borderLeft: "3px solid #3B82F6", paddingLeft: "10px" }}>
+                            <span style={{ fontSize: "0.65rem", fontWeight: 700, color: "#526070", textTransform: "uppercase", display: "block" }}>Upcoming</span>
+                            <strong style={{ color: "#E8F4FF", fontSize: "1.1rem" }}>{patientDetail.today_summary.upcoming.length}</strong>
+                          </div>
                         </div>
-                      )}
-                    </div>
+                      </div>
 
-                    {/* Medication History table */}
-                    <div>
-                      <h4 style={{ margin: "0 0 0.75rem", fontSize: "0.95rem", fontWeight: 800, color: "var(--text-primary)" }}>Medication History</h4>
-                      <div style={{ overflowX: "auto", maxHeight: "250px" }}>
-                        <table className="table" style={{ fontSize: "0.82rem" }}>
-                          <thead>
-                            <tr>
-                              <th>Date</th>
-                              <th>Time</th>
-                              <th>Medicine Name</th>
-                              <th>Scheduled Time</th>
-                              <th>Status</th>
-                              <th>Caregiver Notes</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {patientDetail.history.length === 0 ? (
+                      {/* History Table */}
+                      <div style={{ background: "#081426", border: "1px solid rgba(0,229,255,0.1)", padding: "1.5rem", borderRadius: "14px" }}>
+                        <h4 style={{ margin: "0 0 1rem", fontSize: "0.85rem", fontWeight: 700, color: "#00E5FF" }}>Medication History</h4>
+                        <div style={{ overflowX: "auto", maxHeight: "250px" }} className="compact-table">
+                          <table className="table" style={{ fontSize: "0.82rem" }}>
+                            <thead>
                               <tr>
-                                <td colSpan="6" style={{ textAlign: "center", color: "var(--text-light)" }}>No historical logs available.</td>
+                                <th style={{ background: "#0B1729", borderColor: "rgba(0,229,255,0.08)", color: "#526070" }}>Date / Time</th>
+                                <th style={{ background: "#0B1729", borderColor: "rgba(0,229,255,0.08)", color: "#526070" }}>Medicine Name</th>
+                                <th style={{ background: "#0B1729", borderColor: "rgba(0,229,255,0.08)", color: "#526070" }}>Status</th>
                               </tr>
-                            ) : (
-                              patientDetail.history.map((h) => (
-                                <tr key={h.id}>
-                                  <td>{h.date}</td>
-                                  <td>{h.time}</td>
-                                  <td><strong>{h.medicine_name}</strong></td>
-                                  <td>{h.scheduled_time}</td>
-                                  <td>
-                                    <span className={`badge ${h.status === "Taken" ? "badge-success" : h.status === "Missed" ? "badge-danger" : "badge-warning"}`}>
-                                      {h.status}
-                                    </span>
-                                  </td>
-                                  <td>{h.caregiver_notes}</td>
+                            </thead>
+                            <tbody>
+                              {patientDetail.history.length === 0 ? (
+                                <tr>
+                                  <td colSpan="3" style={{ textAlign: "center", color: "#526070", padding: "1.5rem" }}>No historical logs available.</td>
                                 </tr>
-                              ))
-                            )}
-                          </tbody>
-                        </table>
+                              ) : (
+                                patientDetail.history.map((h, idx) => (
+                                  <tr key={h.id} style={{ background: idx % 2 === 0 ? "transparent" : "rgba(0,229,255,0.01)", borderColor: "rgba(0,229,255,0.05)" }}>
+                                    <td style={{ color: "#7A8FA0" }}>{h.date} <br/> <span style={{ fontSize: "0.7rem", color: "#526070" }}>{h.scheduled_time}</span></td>
+                                    <td><strong style={{ color: "#E8F4FF" }}>{h.medicine_name}</strong></td>
+                                    <td>
+                                      <span style={{ fontSize: "0.7rem", fontWeight: 700, padding: "3px 9px", borderRadius: "99px", background: h.status === "Taken" ? "rgba(34,197,94,0.1)" : h.status === "Missed" ? "rgba(239,68,68,0.1)" : "rgba(245,158,11,0.1)", color: h.status === "Taken" ? "#22C55E" : h.status === "Missed" ? "#EF4444" : "#F59E0B" }}>
+                                        {h.status}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))
+                              )}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
-                    </div>
 
-                  </div>
-                )}
-              </div>
+                    </div>
+                  )}
+                </div>
+              </motion.div>
             </motion.div>
-          </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ═══════════════════════════════════════════════════════
+            ADD PATIENT MODAL
+        ═══════════════════════════════════════════════════════ */}
+        {showAddPatient && (
+          <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+            <div className="card" style={{ maxWidth: "400px", width: "90%", padding: "2rem", position: "relative" }}>
+              <button onClick={() => setShowAddPatient(false)} style={{ position: "absolute", top: "15px", right: "15px", background: "none", border: "none", color: "#7A8FA0", cursor: "pointer", fontSize: "1.2rem" }}>✕</button>
+              <h2 style={{ margin: "0 0 1.5rem", fontSize: "1.25rem", color: "#F5FAFF" }}>Add Patient</h2>
+              
+              {patientModalError && <div className="alert alert-danger" style={{ marginBottom: "1rem" }}>{patientModalError}</div>}
+              {patientModalSuccess && <div className="alert alert-success" style={{ marginBottom: "1rem" }}>{patientModalSuccess}</div>}
+              
+              <form onSubmit={handleAddPatient} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                <div className="form-group">
+                  <label className="form-label">Full Name</label>
+                  <input type="text" className="form-input" required value={patientForm.full_name} onChange={(e) => setPatientForm({...patientForm, full_name: e.target.value})} placeholder="Patient Name" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Email</label>
+                  <input type="email" className="form-input" required value={patientForm.email} onChange={(e) => setPatientForm({...patientForm, email: e.target.value})} placeholder="patient@example.com" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Password</label>
+                  <input type="password" className="form-input" required value={patientForm.password} onChange={(e) => setPatientForm({...patientForm, password: e.target.value})} placeholder="********" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Confirm Password</label>
+                  <input type="password" className="form-input" required value={patientForm.confirm_password} onChange={(e) => setPatientForm({...patientForm, confirm_password: e.target.value})} placeholder="********" />
+                </div>
+                <button type="submit" className="btn btn-primary" style={{ width: "100%", marginTop: "0.5rem", background: "linear-gradient(90deg, #8B5CF6, #3B82F6)" }} disabled={isSubmittingPatient}>
+                  {isSubmittingPatient ? "Registering..." : "Register Patient"}
+                </button>
+              </form>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
-    </div>
+
+      </div>
+    </>
   );
 };
 

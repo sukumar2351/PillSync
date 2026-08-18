@@ -31,7 +31,7 @@ const AnimatedFormGroup = ({ children, error }) => {
 // ── Letter Stagger for the Header Title ──
 const StaggeredTitle = ({ text }) => {
   return (
-    <h2 style={{ fontSize: "1.85rem", fontWeight: 900, margin: 0, color: "var(--text-primary)", letterSpacing: "-0.03em" }}>
+    <h2 style={{ fontSize: "1.85rem", fontWeight: 900, margin: 0, color: "#F5FAFF", letterSpacing: "-0.03em" }}>
       {text}
     </h2>
   );
@@ -242,7 +242,7 @@ const Profile = ({ auth }) => {
           <main className="content-area">
             <div className="card">
               <h3 className="card-title">Account Details</h3>
-              <p style={{ color: "var(--text-secondary)", marginBottom: "1.5rem" }}>
+              <p style={{ color: "#7A8FA0", marginBottom: "1.5rem" }}>
                 Administrators do not have Patient or Caregiver profiles.
               </p>
               <div className="info-list" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
@@ -331,8 +331,8 @@ const Profile = ({ auth }) => {
           <div style={{ width: "100%", position: "relative", zIndex: 2 }}>
             <div
               style={{
-                background: "var(--bg-card)",
-                border: "1px solid var(--border)",
+                background: "#0B1729",
+                border: "1px solid rgba(0,229,255,0.18)",
                 boxShadow: "0 25px 50px -12px rgba(0,0,0,0.06), 0 0 40px rgba(37,99,235,0.02)",
                 borderRadius: "24px",
                 padding: "2.5rem",
@@ -609,7 +609,7 @@ const Profile = ({ auth }) => {
           box-shadow: 0 0 8px rgba(37,99,235,0.06);
         }
         .profile-input-element:focus {
-          border-color: var(--primary) !important;
+          border-color: #00E5FF !important;
           box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important;
           transform: scale(1.01);
         }

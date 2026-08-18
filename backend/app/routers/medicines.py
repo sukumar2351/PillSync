@@ -1,11 +1,11 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 from datetime import date, datetime, timedelta
 
 from app.database import get_db
-from app.models.user_models import User, Medicine, ReminderSchedule, MedicationHistory, Notification
+from app.models.user_models import User, Medicine, ReminderSchedule, MedicationHistory, Notification, PatientProfile, CaregiverProfile
 from app.models.medicine_models import MedicineMaster
 from app.routers.medicine_master import sanitize_medicine_name
 
@@ -16,7 +16,8 @@ from app.schemas.user_schemas import (
     MedicineResponse,
     ReminderLogRequest,
     MedicationHistoryResponse,
-    AdherenceStatsResponse
+    AdherenceStatsResponse,
+    MedicineRefillRequest
 )
 
 logger = logging.getLogger("pillsync.medicines")
@@ -28,18 +29,39 @@ patient_or_caregiver = RoleChecker(allowed_roles=["patient", "caregiver"])
 patient_only = RoleChecker(allowed_roles=["patient"])
 
 @router.post("/", response_model=MedicineResponse, status_code=status.HTTP_201_CREATED)
-def add_medicine(payload: MedicineCreate, db: Session = Depends(get_db), current_user: User = Depends(patient_only)):
+def add_medicine(payload: MedicineCreate, db: Session = Depends(get_db), current_user: User = Depends(patient_or_caregiver)):
     """Create a new medicine and generate its dynamic reminder schedules."""
-    # Validate with Gemini output fields provided by the frontend
-    # Since the frontend will pass the validated name, generic_name, and confidence, we trust it or could optionally re-validate here.
     
-    # Check morning/afternoon/night toggles based on times
+    target_user_id = current_user.id
+    
+    if current_user.role.name == "caregiver":
+        if not payload.patient_id:
+            raise HTTPException(status_code=400, detail="patient_id is required for caregivers adding a medicine.")
+        
+        cg_profile = current_user.caregiver_profile
+        if not cg_profile:
+            raise HTTPException(status_code=400, detail="Caregiver profile not found.")
+            
+        is_assigned = db.query(PatientProfile).filter(
+            PatientProfile.user_id == payload.patient_id,
+            PatientProfile.caregiver_id == cg_profile.id
+        ).first()
+        
+        if not is_assigned:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied. This patient is not assigned to you."
+            )
+        target_user_id = payload.patient_id
+    elif payload.patient_id and payload.patient_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Patients cannot add medicines for other users.")
+        
     morn = any(int(t.split(":")[0]) < 12 for t in payload.reminder_times if ":" in t)
     aft = any(12 <= int(t.split(":")[0]) < 17 for t in payload.reminder_times if ":" in t)
     nigh = any(int(t.split(":")[0]) >= 17 for t in payload.reminder_times if ":" in t)
 
     db_med = Medicine(
-        user_id=current_user.id,
+        user_id=target_user_id,
         name=payload.name,  # Use name from payload (normalized by Gemini on frontend)
         generic_name=payload.generic_name,
         validation_source=payload.validation_source,
@@ -82,12 +104,32 @@ def add_medicine(payload: MedicineCreate, db: Session = Depends(get_db), current
     return db_med
 
 @router.get("/", response_model=List[MedicineResponse])
-def get_medicines(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def get_medicines(
+    patient_id: Optional[int] = None,
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
     """List all active medicines for the patient or requested patient ID."""
     if current_user.role.name == "patient":
         return db.query(Medicine).filter(Medicine.user_id == current_user.id).all()
     else:
-        # Caregiver/Admin can view all
+        if patient_id:
+            # Secure: caregiver can only access their assigned patients' medicines
+            if current_user.role.name == "caregiver":
+                cg_profile = db.query(CaregiverProfile).filter(CaregiverProfile.user_id == current_user.id).first()
+                if cg_profile:
+                    is_assigned = db.query(PatientProfile).filter(
+                        PatientProfile.user_id == patient_id,
+                        PatientProfile.caregiver_id == cg_profile.id
+                    ).first()
+                    if not is_assigned:
+                        raise HTTPException(
+                            status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Access denied. This patient is not assigned to you."
+                        )
+            return db.query(Medicine).filter(Medicine.user_id == patient_id).all()
+        
+        # Admin or fallthrough returns all
         return db.query(Medicine).all()
 
 @router.put("/{medicine_id}", response_model=MedicineResponse)
@@ -147,6 +189,30 @@ def delete_medicine(medicine_id: int, db: Session = Depends(get_db), current_use
     db.delete(db_med)
     db.commit()
     return {"message": "Medicine deleted successfully"}
+
+@router.post("/{medicine_id}/refill", response_model=MedicineResponse)
+def refill_medicine(medicine_id: int, payload: MedicineRefillRequest, db: Session = Depends(get_db), current_user: User = Depends(patient_only)):
+    """Refill a medicine and record history."""
+    from app.models.refill_models import RefillHistory
+    
+    db_med = db.query(Medicine).filter(Medicine.id == medicine_id, Medicine.user_id == current_user.id).first()
+    if not db_med:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Medicine not found")
+
+    prev_qty = db_med.quantity
+    db_med.quantity += payload.refill_quantity
+
+    history = RefillHistory(
+        user_id=current_user.id,
+        medicine_id=db_med.id,
+        previous_quantity=prev_qty,
+        refill_quantity=payload.refill_quantity,
+        status="Completed"
+    )
+    db.add(history)
+    db.commit()
+    db.refresh(db_med)
+    return db_med
 
 @router.get("/reminders/today")
 def get_reminders_today(db: Session = Depends(get_db), current_user: User = Depends(patient_only)):

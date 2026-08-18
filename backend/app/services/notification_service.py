@@ -87,3 +87,76 @@ def generate_refill_notifications():
         db.rollback()
     finally:
         db.close()
+
+
+def generate_low_stock_notifications():
+    """APScheduler daily job - scan Medicines for low stock and create notifications and emails."""
+    db: Session = SessionLocal()
+    from app.services.email_service import send_email
+    try:
+        medicines = db.query(Medicine).all()
+        created = 0
+        email_body_items = []
+        for med in medicines:
+            if med.quantity <= 0:
+                status = "OUT_OF_STOCK"
+                threshold_key = "0"
+            elif med.quantity <= med.low_stock_threshold:
+                status = "LOW_STOCK"
+                threshold_key = str(med.low_stock_threshold)
+            else:
+                continue
+
+            notif_type = f"low_stock_{med.id}_{threshold_key}"
+            
+            existing = db.query(Notification).filter(
+                Notification.user_id == med.user_id,
+                Notification.type == notif_type
+            ).first()
+
+            if not existing:
+                title = f"Low Stock Alert: {med.name}" if status == "LOW_STOCK" else f"Out of Stock: {med.name}"
+                message = f"{med.name} {med.dosage} has only {med.quantity} remaining. Please consider arranging a refill."
+                
+                notif = Notification(
+                    user_id=med.user_id,
+                    title=title,
+                    message=message,
+                    type=notif_type,
+                    is_read=False,
+                )
+                db.add(notif)
+                created += 1
+                email_body_items.append(f"{med.name} - {med.dosage} - {med.quantity} remaining")
+
+        db.commit()
+        logger.info("Low stock notification job complete - %d new notifications created.", created)
+
+        if email_body_items:
+            # Send email
+            items_str = "\n".join(email_body_items)
+            html_body = f"""
+            <html>
+                <body>
+                    <p>Hello,</p>
+                    <p>PillSync has detected that one or more medicines are running low.</p>
+                    <p><strong>Low Stock Medicines:</strong></p>
+                    <pre>{items_str}</pre>
+                    <p>Please review your medicine schedule and refill requirements.</p>
+                    <p>PillSync Medication Management System</p>
+                </body>
+            </html>
+            """
+            plain_body = f"Hello,\n\nPillSync has detected that one or more medicines are running low.\n\nLow Stock Medicines:\n{items_str}\n\nPlease review your medicine schedule and refill requirements.\n\nPillSync Medication Management System"
+            send_email(
+                to_email="sukumarsty25@gmail.com",
+                subject="PillSync \u2014 Low Stock Medicine Reminder", # Use unicode \u2014 for em-dash if safe, or ASCII '-' to be fully safe
+                html_body=html_body,
+                plain_body=plain_body
+            )
+            
+    except Exception as exc:
+        logger.exception("Low stock notification job failed: %s", exc)
+        db.rollback()
+    finally:
+        db.close()

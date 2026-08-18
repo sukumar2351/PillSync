@@ -10,8 +10,7 @@ import time
 import logging
 import smtplib
 import traceback
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+from email.message import EmailMessage
 from datetime import datetime
 from dotenv import load_dotenv
 
@@ -35,16 +34,16 @@ def _print_startup_banner():
     ok = SMTP_HOST and SMTP_PORT and SMTP_USERNAME and SMTP_PASSWORD
     sep = "=" * 64
     print(sep)
-    print("  PillSync Email Service — Gmail SMTP Configuration")
+    print("  PillSync Email Service - Gmail SMTP Configuration")
     print(sep)
     print(f"  SMTP HOST    : {SMTP_HOST}")
     print(f"  SMTP PORT    : {SMTP_PORT}")
     print(f"  EMAIL_ADDRESS: {'[OK] ' + SMTP_USERNAME if SMTP_USERNAME else '[FAIL]  NOT SET'}")
     print(f"  EMAIL_APP_PASSWORD: {'[OK]  configured (hidden)' if SMTP_PASSWORD else '[FAIL]  NOT SET'}")
     print(f"  EMAIL FROM   : {'[OK] ' + EMAIL_FROM if EMAIL_FROM else '[FAIL]  NOT SET'}")
-    print(f"  MODE         : {'[OK]  LIVE — SMTP email reminders enabled' if ok else '[FAIL]  INCOMPLETE'}")
+    print(f"  MODE         : {'[OK]  LIVE - SMTP email reminders enabled' if ok else '[FAIL]  INCOMPLETE'}")
     print(sep)
-    logger.info("SMTP configuration loaded — HOST=%s, USER=%s, complete=%s", SMTP_HOST, SMTP_USERNAME or "MISSING", ok)
+    logger.info("SMTP configuration loaded - HOST=%s, USER=%s, complete=%s", SMTP_HOST, SMTP_USERNAME or "MISSING", ok)
 
 _print_startup_banner()
 
@@ -57,38 +56,42 @@ def send_email(to_email: str, subject: str, html_body: str, plain_body: str = ""
     if not SMTP_PASSWORD:
         raise RuntimeError("Missing EMAIL_APP_PASSWORD configuration in .env file.")
 
-    logger.info("[Email] ── New dispatch request ────────────────────────────")
+    logger.info("[Email] -- New dispatch request ----------------------------")
+    safe_subject = subject.encode('ascii', 'replace').decode('ascii')
     logger.info("[Email] Recipient : %s", to_email)
-    logger.info("[Email] Subject   : %s", subject)
-    print(f"[Email] Sending mail to {to_email} with subject: {subject}")
+    logger.info("[Email] Subject   : %s", safe_subject)
+    print(f"[Email] Sending mail to {to_email} with subject: {safe_subject}")
 
-    msg = MIMEMultipart("alternative")
+    msg = EmailMessage()
     msg["Subject"] = subject
     msg["From"] = EMAIL_FROM
     msg["To"] = to_email
 
     if plain_body:
-        msg.attach(MIMEText(plain_body, "plain"))
-    msg.attach(MIMEText(html_body, "html"))
+        msg.set_content(plain_body, charset="utf-8")
+        if html_body:
+            msg.add_alternative(html_body, subtype="html", charset="utf-8")
+    else:
+        msg.set_content(html_body, subtype="html", charset="utf-8")
 
     last_error = None
     delay = RETRY_DELAY
 
     for attempt in range(1, MAX_RETRIES + 2):
         try:
-            logger.info("[Email] Attempt %d/%d — connecting to SMTP...", attempt, MAX_RETRIES + 1)
-            print(f"[Email] Attempt {attempt}/{MAX_RETRIES + 1} — connecting to SMTP...")
+            logger.info("[Email] Attempt %d/%d - connecting to SMTP...", attempt, MAX_RETRIES + 1)
+            print(f"[Email] Attempt {attempt}/{MAX_RETRIES + 1} - connecting to SMTP...")
 
             server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
             server.ehlo()
             server.starttls()
             server.ehlo()
             server.login(SMTP_USERNAME, SMTP_PASSWORD)
-            server.sendmail(EMAIL_FROM, to_email, msg.as_string())
+            server.send_message(msg)
             server.quit()
 
-            logger.info("[Email] ✓ SUCCESS")
-            print(f"[Email] ✓ SUCCESS — Sent to {to_email}")
+            logger.info("[Email] [SUCCESS]")
+            print(f"[Email] [SUCCESS] - Sent to {to_email}")
 
             return {
                 "status": "success",
@@ -100,8 +103,9 @@ def send_email(to_email: str, subject: str, html_body: str, plain_body: str = ""
 
         except Exception as err:
             last_error = err
-            logger.error("[Email] ✗ Attempt %d FAILED: %s", attempt, err)
-            print(f"[Email] ✗ Attempt {attempt} FAILED: {err}")
+            safe_err = str(err).encode('ascii', 'replace').decode('ascii')
+            logger.error("[Email] [FAIL] Attempt %d FAILED: %s", attempt, safe_err)
+            print(f"[Email] [FAIL] Attempt {attempt} FAILED: {safe_err}")
             print(traceback.format_exc())
 
             if attempt <= MAX_RETRIES:

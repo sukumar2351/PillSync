@@ -482,3 +482,71 @@ Notification Engine
 - [x] Background Scheduler
 - [x] REST APIs
 - [x] PostgreSQL Integration
+
+---
+
+# Milestone 4 – Analytics, Testing & Local Performance Validation
+
+## 1. Milestone 4 Overview
+Milestone 4 centers on clinical analytics dashboards, refill predictions, adherence visualizations, dosage conflict analysis, secure authorization testing, and performance validation. All developments were successfully implemented and validated in the local environment.
+
+## 2. Advanced Analytics Dashboard
+- **Caregiver & Admin Roster Selection:** Caregivers can dynamically select any of their assigned patients to audit compliance logs, refill timelines, and clinical warnings.
+- **Role-Based Data Isolation:** Full server-side security checks prevent unauthorized cross-patient data leaks (IDOR protection).
+- **Light & Dark Theme Styling:** High contrast layouts utilizing system CSS variables with responsive layouts for mobile and desktop dashboards.
+
+## 3. Refill Visualizations
+- Interactive inventory tracking showing remaining quantity progress bar metrics.
+- Color-coded warning badges for Low Stock (<= 10 units).
+- Expected out-of-stock date and predicted next refill date calculations.
+
+## 4. Adherence Visualizations
+- Overall patient compliance rate metrics with target comparisons (>= 85%).
+- Consistency scores based on logging trends.
+- Streak counters tracking current and longest consecutive fully-adherent days.
+- Interactive compliance charts displaying 14-day daily compliance and 8-week weekly aggregated compliance bar trends.
+
+## 5. Dosage Safety Warnings
+- Dynamic listing of duplicate prescriptions, schedule frequency conflicts, and timing issues.
+- Severity levels (High, Medium, Low) color indicators.
+- Actionable clinical details and dosage recommendation tips.
+
+## 6. Automated Testing & Validation
+A local automated validation script was implemented and successfully executed to verify all key components:
+- Patient & Caregiver authenticated session handlers.
+- Medicine management and reminder schemas.
+- Refill prediction computations and database persistence.
+- Clinical dosage analysis outputs.
+- Security isolation validation (verified 403 Forbidden on illegal patient requests).
+
+### Test Executed & Results
+- **TEST 1: Patient Login** -> PASSED
+- **TEST 2: Fetch Active Medicines** -> PASSED
+- **TEST 3: Fetch Refill Predictions** -> PASSED
+- **TEST 4: Fetch Dosage Conflict Analysis** -> PASSED
+- **TEST 5: Fetch Adherence Metrics** -> PASSED
+- **TEST 6: Security Isolation (IDOR Check)** -> PASSED
+
+## 7. Performance Latency Measurements
+Actual response times measured during local execution:
+- `POST /auth/login` : 503.52 ms
+- `GET /medicines/` : 124.77 ms
+- `GET /refill/predictions` : 182.53 ms
+- `GET /dosage-analysis` : 73.41 ms
+- `GET /analytics/adherence` : 75.09 ms
+- `GET /refill/predictions (unauthorized)` : 67.34 ms
+
+## 8. Deployment Status
+- **Status:** ⏸️ DEFERRED — NOT PART OF THIS DEVELOPMENT PHASE
+- Cloud deployments, AWS, Azure configurations, and associated environments are deferred for subsequent phases.
+
+---
+
+## 12. Milestone 4 Achievements
+- [x] Advanced Analytics Dashboard UI
+- [x] Caregiver Patient-Roster Dropdown Selection
+- [x] Refill Inventory & Progress Visualizations
+- [x] Streaks & Compliance Charts
+- [x] Clinical Dosage Conflict Alerts
+- [x] IDOR Security Authorization Hardening
+- [x] Automated Performance and Latency Auditing

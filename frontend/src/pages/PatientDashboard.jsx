@@ -296,7 +296,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
     const payload = {
       name: medName,
       generic_name: medicineValidationResult?.generic_name || null,
-      validation_source: "gemini",
+      validation_source: medicineValidationResult?.is_valid ? "gemini" : "manual",
       confidence: medicineValidationResult?.confidence || null,
       dosage: medDosage,
       quantity: parseInt(medQuantity, 10),
@@ -552,7 +552,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
       height: "100vh", 
       overflow: "hidden",
       position: "relative",
-      backgroundColor: "#F8FAFC"
+      backgroundColor: "#050B16"
     }}>
       {/* Subtle Healthcare SVG Pattern Overlay */}
       <div style={{
@@ -605,10 +605,10 @@ const PatientDashboard = ({ auth, setAuth }) => {
           {/* 1. WELCOME HERO SECTION                                    */}
           {/* ========================================================= */}
           <div className="page-section stagger-1" style={{
-            background: "linear-gradient(135deg, #1E1B4B 0%, #1E293B 50%, #0F172A 100%)",
+            background: "linear-gradient(135deg, #0a1628 0%, #172a45 50%, #0a1a35 100%)",
             borderRadius: "24px",
             padding: "2.25rem",
-            color: "#FFFFFF",
+            color: "#F5FAFF",
             marginBottom: "2rem",
             boxShadow: "0 20px 40px rgba(15, 23, 42, 0.15)",
             position: "relative",
@@ -708,7 +708,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
           {/* 2. QUICK ACTIONS SECTION                                   */}
           {/* ========================================================= */}
           <div className="page-section stagger-2" style={{ marginBottom: "2.5rem" }}>
-            <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#1E293B", marginBottom: "1rem", letterSpacing: "-0.01em" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#F5F9FF", marginBottom: "1rem", letterSpacing: "-0.01em" }}>
               Quick Actions
             </h3>
             <div style={{ 
@@ -720,7 +720,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
               <div 
                 onClick={() => { resetForm(); setShowAddModal(true); }}
                 style={{ 
-                  background: "#FFFFFF", 
+                  background: "#0B1A2B", 
                   padding: "1.25rem", 
                   borderRadius: "16px", 
                   border: "1px solid #E2E8F0",
@@ -737,8 +737,8 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   <Plus size={22} />
                 </div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#1E293B" }}>Add Medicine</h4>
-                  <span style={{ fontSize: "0.78rem", color: "#64748B" }}>New prescription</span>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#F5F9FF" }}>Add Medicine</h4>
+                  <span style={{ fontSize: "0.78rem", color: "#8FA7C2" }}>New prescription</span>
                 </div>
               </div>
 
@@ -746,7 +746,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
               <div 
                 onClick={() => navigate("/notifications-settings")}
                 style={{ 
-                  background: "#FFFFFF", 
+                  background: "#0B1A2B", 
                   padding: "1.25rem", 
                   borderRadius: "16px", 
                   border: "1px solid #E2E8F0",
@@ -763,8 +763,8 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   <Bell size={22} />
                 </div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#1E293B" }}>Reminder Settings</h4>
-                  <span style={{ fontSize: "0.78rem", color: "#64748B" }}>SMS & Email alerts</span>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#F5F9FF" }}>Reminder Settings</h4>
+                  <span style={{ fontSize: "0.78rem", color: "#8FA7C2" }}>SMS & Email alerts</span>
                 </div>
               </div>
 
@@ -772,7 +772,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
               <div 
                 onClick={() => navigate("/profile")}
                 style={{ 
-                  background: "#FFFFFF", 
+                  background: "#0B1A2B", 
                   padding: "1.25rem", 
                   borderRadius: "16px", 
                   border: "1px solid #E2E8F0",
@@ -789,8 +789,8 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   <User size={22} />
                 </div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#1E293B" }}>My Profile</h4>
-                  <span style={{ fontSize: "0.78rem", color: "#64748B" }}>Update profile info</span>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#F5F9FF" }}>My Profile</h4>
+                  <span style={{ fontSize: "0.78rem", color: "#8FA7C2" }}>Update profile info</span>
                 </div>
               </div>
 
@@ -801,7 +801,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   if (el) el.scrollIntoView({ behavior: "smooth" });
                 }}
                 style={{ 
-                  background: "#FFFFFF", 
+                  background: "#0B1A2B", 
                   padding: "1.25rem", 
                   borderRadius: "16px", 
                   border: "1px solid #E2E8F0",
@@ -818,8 +818,8 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   <History size={22} />
                 </div>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#1E293B" }}>Medication History</h4>
-                  <span style={{ fontSize: "0.78rem", color: "#64748B" }}>View full list</span>
+                  <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#F5F9FF" }}>Medication History</h4>
+                  <span style={{ fontSize: "0.78rem", color: "#8FA7C2" }}>View full list</span>
                 </div>
               </div>
             </div>
@@ -829,7 +829,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
           {/* 3. REDESIGNED STATISTICS CARDS GRID                        */}
           {/* ========================================================= */}
           <div className="page-section stagger-3" style={{ marginBottom: "2.5rem" }}>
-            <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#1E293B", marginBottom: "1rem", letterSpacing: "-0.01em" }}>
+            <h3 style={{ fontSize: "1.1rem", fontWeight: 800, color: "#F5F9FF", marginBottom: "1rem", letterSpacing: "-0.01em" }}>
               Key Statistics & Overview
             </h3>
             <div style={{ 
@@ -838,723 +838,166 @@ const PatientDashboard = ({ auth, setAuth }) => {
               gap: "1.25rem" 
             }}>
               {/* Total Medicines */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #2563EB", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #2563EB", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Total Medicines</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Total Medicines</span>
                   <Pill size={18} color="#2563EB" />
                 </div>
-                <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#1E293B", margin: "0.4rem 0 0.1rem" }}>{stats.total}</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Registered list</span>
+                <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#F5F9FF", margin: "0.4rem 0 0.1rem" }}>{stats.total}</div>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Registered list</span>
               </div>
 
               {/* Today's Doses */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #06B6D4", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #06B6D4", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Today's Doses</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Today's Doses</span>
                   <Calendar size={18} color="#06B6D4" />
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#06B6D4", margin: "0.4rem 0 0.1rem" }}>{stats.todayDoses}</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Scheduled today</span>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Scheduled today</span>
               </div>
 
               {/* Taken */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #10B981", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #10B981", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Doses Taken</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Doses Taken</span>
                   <CheckCircle2 size={18} color="#10B981" />
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#10B981", margin: "0.4rem 0 0.1rem" }}>{stats.taken}</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Logged successfully</span>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Logged successfully</span>
               </div>
 
               {/* Pending */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #F59E0B", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #F59E0B", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Pending</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Pending</span>
                   <Clock size={18} color="#F59E0B" />
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#F59E0B", margin: "0.4rem 0 0.1rem" }}>{stats.pending}</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Awaiting logs</span>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Awaiting logs</span>
               </div>
 
               {/* Missed */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #EF4444", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #EF4444", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Missed</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Missed</span>
                   <AlertTriangle size={18} color="#EF4444" />
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#EF4444", margin: "0.4rem 0 0.1rem" }}>{stats.missed}</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Missed today</span>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Missed today</span>
               </div>
 
               {/* Overall Adherence */}
-              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #6366F1", background: "#FFFFFF", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
+              <div className="card" style={{ padding: "1.25rem", borderRadius: "16px", borderLeft: "4px solid #6366F1", background: "#0B1A2B", boxShadow: "0 4px 14px rgba(0,0,0,0.03)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#64748B", textTransform: "uppercase" }}>Adherence</span>
+                  <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#8FA7C2", textTransform: "uppercase" }}>Adherence</span>
                   <Award size={18} color="#6366F1" />
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "#6366F1", margin: "0.4rem 0 0.1rem" }}>{stats.overallAdherence}%</div>
-                <span style={{ fontSize: "0.75rem", color: "#64748B" }}>Overall rate</span>
+                <span style={{ fontSize: "0.75rem", color: "#8FA7C2" }}>Overall rate</span>
               </div>
             </div>
           </div>
 
-          {/* ========================================================= */}
-          {/* 4. TODAY'S TIMELINE & HEALTH INSIGHTS GRID                 */}
-          {/* ========================================================= */}
-          <div className="page-section stagger-4 grid grid-cols-2" style={{ gap: "1.5rem", marginBottom: "2.5rem" }}>
-            
-            {/* TODAY'S MEDICINE VERTICAL TIMELINE */}
-            <div className="card" style={{ padding: "1.75rem", borderRadius: "20px", boxShadow: "0 8px 30px rgba(0,0,0,0.03)", background: "#FFFFFF" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
-                <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "#1E293B", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <Clock size={20} color="#2563EB" /> Today's Schedule Timeline
-                </h3>
-                <span className="badge badge-primary">{reminders.length} Scheduled</span>
+          {/* COMPACT SCHEDULE SUMMARY FOR DASHBOARD */}
+          <div className='stagger-4' style={{ marginTop: '2.5rem', background: '#0B1729', border: '1px solid rgba(0,229,255,0.14)', borderRadius: '14px', padding: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ width: 3, height: 20, background: 'linear-gradient(180deg, #3B82F6, #8B5CF6)', borderRadius: '2px' }} />
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#C8DCF0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Today's Schedule</h3>
               </div>
-
-              <div style={{ position: "relative", paddingLeft: "1.5rem" }}>
-                {/* Vertical Line */}
-                <div style={{ 
-                  position: "absolute", 
-                  left: "7px", 
-                  top: "10px", 
-                  bottom: "10px", 
-                  width: "2px", 
-                  background: "#E2E8F0" 
-                }} />
-
-                {reminders.map((r, idx) => {
-                  const isTaken = r.status === "Taken";
-                  const isMissed = r.status === "Missed";
-                  const isPending = r.status === "Pending";
-
+              <button className='btn btn-ghost btn-sm' onClick={() => navigate('/medicines')} style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem', fontWeight: 600 }}>
+                View Full Schedule →
+              </button>
+            </div>
+            
+            {reminders.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {reminders.slice(0, 3).map(rem => {
+                  const med = medicines.find(m => m.id === rem.medicine_id);
+                  if (!med) return null;
                   return (
-                    <div key={r.id} style={{ position: "relative", marginBottom: "1.5rem" }}>
-                      {/* Timeline Circle Bullet */}
-                      <div style={{ 
-                        position: "absolute", 
-                        left: "-1.85rem", 
-                        top: "2px", 
-                        width: "16px", 
-                        height: "16px", 
-                        borderRadius: "50%", 
-                        background: isTaken ? "#10B981" : isMissed ? "#EF4444" : "#2563EB",
-                        border: "3px solid #FFFFFF",
-                        boxShadow: "0 0 0 2px " + (isTaken ? "#10B981" : isMissed ? "#EF4444" : "#2563EB")
-                      }} />
-
-                      <div style={{ 
-                        background: "#F8FAFC", 
-                        padding: "1rem 1.25rem", 
-                        borderRadius: "14px", 
-                        border: "1px solid #E2E8F0",
-                        display: "flex",
-                        justify: "space-between",
-                        alignItems: "center",
-                        flexWrap: "wrap",
-                        gap: "0.75rem"
-                      }}>
+                    <div key={rem.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: 'rgba(255,255,255,0.02)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        <span style={{ fontWeight: 800, color: '#00E5FF', width: '65px', fontSize: '0.9rem' }}>{rem.time_scheduled}</span>
                         <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.25rem" }}>
-                            <strong style={{ fontSize: "0.85rem", color: "#2563EB" }}>{r.scheduled_time}</strong>
-                            <span style={{ fontSize: "0.75rem", color: "#64748B" }}>({r.food_relation})</span>
-                          </div>
-                          <h4 style={{ margin: "0 0 0.2rem", fontSize: "0.98rem", color: "#1E293B", fontWeight: 700 }}>{r.name}</h4>
-                          <span style={{ fontSize: "0.8rem", color: "#64748B" }}>Dosage: {r.dosage}</span>
+                          <div style={{ fontWeight: 700, color: '#F5FAFF', fontSize: '0.95rem' }}>{med.name}</div>
+                          <div style={{ fontSize: '0.75rem', color: '#7A8FA0', marginTop: '0.15rem' }}>{med.dosage}</div>
                         </div>
-
-                        {/* Actions or Status Badge */}
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                          {isPending ? (
-                            <>
-                              <button onClick={() => handleLogDose(r.id, "Taken", r.time_of_day)} className="btn btn-primary" style={{ padding: "0.35rem 0.75rem", fontSize: "0.78rem", display: "flex", alignItems: "center", gap: "0.3rem" }}>
-                                <Check size={14} /> Take
-                              </button>
-                              <button onClick={() => handleLogDose(r.id, "Missed", r.time_of_day)} className="btn btn-secondary" style={{ padding: "0.35rem 0.75rem", fontSize: "0.78rem", color: "#EF4444" }}>
-                                Miss
-                              </button>
-                              <button onClick={() => handleSnooze(r.id)} className="btn btn-secondary" style={{ padding: "0.35rem 0.75rem", fontSize: "0.78rem" }}>
-                                Snooze
-                              </button>
-                            </>
-                          ) : (
-                            <span style={{ 
-                              padding: "0.3rem 0.75rem", 
-                              borderRadius: "20px", 
-                              fontSize: "0.78rem", 
-                              fontWeight: 700,
-                              background: isTaken ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)",
-                              color: isTaken ? "#10B981" : "#EF4444",
-                              border: "1px solid " + (isTaken ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)")
-                            }}>
-                              {r.status}
-                            </span>
-                          )}
-                        </div>
+                      </div>
+                      <div>
+                        {rem.status === 'Taken' ? (
+                          <span style={{ color: '#22C55E', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(34,197,94,0.1)', padding: '4px 10px', borderRadius: '20px' }}><CheckCircle size={14}/> Taken</span>
+                        ) : rem.status === 'Missed' ? (
+                          <span style={{ color: '#EF4444', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(239,68,68,0.1)', padding: '4px 10px', borderRadius: '20px' }}><X size={14}/> Missed</span>
+                        ) : (
+                          <span style={{ color: '#F59E0B', fontSize: '0.75rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.3rem', background: 'rgba(245,158,11,0.1)', padding: '4px 10px', borderRadius: '20px' }}><Clock size={14}/> Upcoming</span>
+                        )}
                       </div>
                     </div>
                   );
                 })}
-
-                {reminders.length === 0 && (
-                  <div style={{ padding: "2rem", textAlign: "center", color: "#64748B" }}>
-                    <CheckCircle size={32} color="#10B981" style={{ marginBottom: "0.5rem" }} />
-                    <p style={{ margin: 0, fontSize: "0.92rem" }}>No active reminders remaining today.</p>
-                  </div>
-                )}
               </div>
-            </div>
-
-            {/* HEALTH INSIGHTS & PROGRESS CARDS */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              {/* Dynamic Health Insights Card */}
-              <div className="card" style={{ 
-                padding: "1.75rem", 
-                borderRadius: "20px", 
-                boxShadow: "0 8px 30px rgba(0,0,0,0.03)",
-                background: "linear-gradient(135deg, rgba(37,99,235,0.05) 0%, rgba(16,185,129,0.05) 100%)",
-                border: "1px solid rgba(37,99,235,0.15)"
-              }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "1rem" }}>
-                  <Sparkles size={22} color="#2563EB" />
-                  <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "#1E293B" }}>
-                    Smart Health Insights
-                  </h3>
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                  <div style={{ background: "#FFFFFF", padding: "1rem 1.25rem", borderRadius: "14px", border: "1px solid #E2E8F0" }}>
-                    <h4 style={{ margin: "0 0 0.25rem", fontSize: "0.92rem", color: "#1E293B", fontWeight: 700 }}>
-                      Adherence Progress: {stats.overallAdherence}%
-                    </h4>
-                    <p style={{ margin: 0, fontSize: "0.84rem", color: "#64748B", lineHeight: 1.4 }}>
-                      {stats.overallAdherence >= 80 
-                        ? "You maintain excellent adherence consistency! Keep following your schedule." 
-                        : "Try setting reminder alarms to improve your daily medication log rate."}
-                    </p>
-                  </div>
-
-                  <div style={{ background: "#FFFFFF", padding: "1rem 1.25rem", borderRadius: "14px", border: "1px solid #E2E8F0" }}>
-                    <h4 style={{ margin: "0 0 0.25rem", fontSize: "0.92rem", color: "#1E293B", fontWeight: 700 }}>
-                      Inventory Alert
-                    </h4>
-                    <p style={{ margin: 0, fontSize: "0.84rem", color: "#64748B", lineHeight: 1.4 }}>
-                      {stats.lowStock > 0 
-                        ? `You have ${stats.lowStock} medicine(s) low on stock. Plan your refill soon.` 
-                        : "All medication stock levels are sufficient for upcoming doses."}
-                    </p>
-                  </div>
-                </div>
+            ) : (
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#7A8FA0', fontSize: '0.9rem', background: 'rgba(0,0,0,0.15)', borderRadius: '10px' }}>
+                No doses scheduled for today.
               </div>
-
-              {/* Account Profile Card */}
-              <div className="card" style={{ padding: "1.5rem", borderRadius: "20px", boxShadow: "0 8px 30px rgba(0,0,0,0.03)", background: "#FFFFFF" }}>
-                <h3 className="card-title" style={{ fontSize: "1rem", marginBottom: "1rem" }}>Profile Summary</h3>
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", fontSize: "0.88rem" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "#64748B" }}>Name:</span>
-                    <strong style={{ color: "#1E293B" }}>{profile.full_name || "—"}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "#64748B" }}>Blood Group:</span>
-                    <strong style={{ color: "#2563EB" }}>{profile.blood_group || "—"}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "#64748B" }}>Emergency Contact:</span>
-                    <strong style={{ color: "#1E293B" }}>{profile.emergency_contact || "—"}</strong>
-                  </div>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span style={{ color: "#64748B" }}>Assigned Caregiver:</span>
-                    <strong style={{ color: "#10B981" }}>{profile.caregiver_name || "None"}</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* ========================================================= */}
-          {/* 5. PREMIUM HEALTHCARE SAAS MEDICINE MANAGEMENT MODULE      */}
-          {/* ========================================================= */}
-          
-          <div id="medication-table-section" className="page-section stagger-5" style={{ 
-            display: "flex", 
-            justify: "space-between", 
-            alignItems: "center", 
-            marginBottom: "1.5rem",
-            flexWrap: "wrap",
-            gap: "1rem",
-            paddingTop: "1rem"
-          }}>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem" }}>
-              <div style={{ 
-                width: "48px", 
-                height: "48px", 
-                borderRadius: "12px", 
-                background: "linear-gradient(135deg, #2563EB 0%, #06B6D4 100%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#FFFFFF",
-                boxShadow: "0 8px 16px rgba(37,99,235,0.25)"
-              }}>
-                <Pill size={26} />
+          {/* LOW STOCK MEDICINES WIDGET */}
+          <div className='stagger-5' style={{ marginTop: '2.5rem', background: '#0B1729', border: '1px solid rgba(245,158,11,0.14)', borderRadius: '14px', padding: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.25rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <div style={{ width: 3, height: 20, background: 'linear-gradient(180deg, #F59E0B, #EF4444)', borderRadius: '2px' }} />
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#C8DCF0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Low Stock Medicines</h3>
               </div>
-              <div>
-                <h2 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 800, color: "#1E293B", letterSpacing: "-0.02em" }}>
-                  Medicine Database Management
-                </h2>
-                <p style={{ margin: "0.2rem 0 0", fontSize: "0.88rem", color: "#64748B" }}>
-                  Manage medicines, schedules and inventory refills.
-                </p>
-              </div>
+              <button className='btn btn-ghost btn-sm' onClick={() => navigate('/refills')} style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem', fontWeight: 600, color: '#F59E0B' }}>
+                Track Refills →
+              </button>
             </div>
 
-            <button 
-              onClick={() => { resetForm(); setShowAddModal(true); }} 
-              className="btn btn-primary" 
-              style={{ 
-                display: "flex", 
-                alignItems: "center", 
-                gap: "0.5rem", 
-                padding: "0.65rem 1.3rem", 
-                borderRadius: "10px",
-                background: "linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)",
-                fontWeight: 600,
-                fontSize: "0.9rem",
-                boxShadow: "0 4px 14px rgba(37,99,235,0.3)"
-              }}
-            >
-              <Plus size={18} /> Add Medicine
-            </button>
-          </div>
-
-          {/* SEARCH & FILTER TOOLBAR & TABLE CONTAINER CARD */}
-          <div className="card" style={{ 
-            padding: "1.75rem", 
-            borderRadius: "20px", 
-            boxShadow: "0 8px 30px rgba(0,0,0,0.03)",
-            border: "1px solid #E2E8F0",
-            background: "#FFFFFF"
-          }}>
-            {/* Toolbar */}
-            <div style={{ 
-              display: "flex", 
-              gap: "1rem", 
-              flexWrap: "wrap", 
-              alignItems: "center", 
-              justify: "space-between",
-              marginBottom: "1.5rem",
-              paddingBottom: "1.25rem",
-              borderBottom: "1px solid #E2E8F0"
-            }}>
-              {/* Search Bar */}
-              <div style={{ 
-                display: "flex", 
-                alignItems: "center", 
-                gap: "0.6rem", 
-                background: "#F8FAFC", 
-                padding: "0.55rem 1rem", 
-                borderRadius: "10px", 
-                border: "1px solid #E2E8F0",
-                minWidth: "260px",
-                flex: 1
-              }}>
-                <Search size={18} color="#64748B" />
-                <input
-                  type="text"
-                  placeholder="Search by medicine name or dosage..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ border: "none", background: "transparent", width: "100%", outline: "none", fontSize: "0.9rem", color: "#1E293B" }}
-                />
-                {searchTerm && (
-                  <X size={16} color="#64748B" style={{ cursor: "pointer" }} onClick={() => setSearchTerm("")} />
-                )}
-              </div>
-
-              {/* Filters & Sorting Controls */}
-              <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                  <Filter size={15} color="#64748B" />
-                  <select 
-                    value={statusFilter} 
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    style={{ 
-                      padding: "0.5rem 0.8rem", 
-                      borderRadius: "8px", 
-                      border: "1px solid #E2E8F0", 
-                      background: "#F8FAFC", 
-                      fontSize: "0.85rem",
-                      color: "#1E293B",
-                      cursor: "pointer",
-                      outline: "none"
-                    }}
-                  >
-                    <option value="all">All Statuses</option>
-                    <option value="active">Active Treatments</option>
-                    <option value="expiring">Expiring Soon</option>
-                    <option value="completed">Completed Courses</option>
-                  </select>
-                </div>
-
-                <select 
-                  value={stockFilter} 
-                  onChange={(e) => setStockFilter(e.target.value)}
-                  style={{ 
-                    padding: "0.5rem 0.8rem", 
-                    borderRadius: "8px", 
-                    border: "1px solid #E2E8F0", 
-                    background: "#F8FAFC", 
-                    fontSize: "0.85rem",
-                    color: "#1E293B",
-                    cursor: "pointer",
-                    outline: "none"
-                  }}
-                >
-                  <option value="all">All Stock Levels</option>
-                  <option value="low">Low Stock (≤ 5)</option>
-                  <option value="sufficient">Sufficient Stock (&gt; 5)</option>
-                </select>
-
-                <div style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}>
-                  <ArrowUpDown size={15} color="#64748B" />
-                  <select 
-                    value={sortBy} 
-                    onChange={(e) => setSortBy(e.target.value)}
-                    style={{ 
-                      padding: "0.5rem 0.8rem", 
-                      borderRadius: "8px", 
-                      border: "1px solid #E2E8F0", 
-                      background: "#F8FAFC", 
-                      fontSize: "0.85rem",
-                      color: "#1E293B",
-                      cursor: "pointer",
-                      outline: "none"
-                    }}
-                  >
-                    <option value="name">Sort by Name</option>
-                    <option value="stock">Sort by Stock</option>
-                    <option value="date">Sort by Start Date</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            {/* MEDICINES TABLE */}
-            <div className="table-container" style={{ overflowX: "auto" }}>
-              <table className="table" style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0 0.5rem" }}>
-                <thead>
-                  <tr style={{ background: "#F8FAFC", color: "#64748B", fontSize: "0.82rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
-                    <th style={{ padding: "0.9rem 1rem", borderTopLeftRadius: "10px", borderBottomLeftRadius: "10px" }}>Medicine</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Dosage</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Remaining Stock</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Reminder Times</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Food Relationship</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Duration</th>
-                    <th style={{ padding: "0.9rem 1rem" }}>Status</th>
-                    <th style={{ padding: "0.9rem 1rem", textAlign: "right", borderTopRightRadius: "10px", borderBottomRightRadius: "10px" }}>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredMedicines.map((med) => {
-                    const todayDate = new Date();
-                    const endDate = med.end_date ? new Date(med.end_date) : null;
-                    const isCompleted = endDate && endDate < todayDate;
-                    const isExpiring = endDate && !isCompleted && Math.ceil((endDate - todayDate) / (1000 * 60 * 60 * 24)) <= 7;
-
-                    return (
-                      <tr 
-                        key={med.id} 
-                        style={{ 
-                          background: "#FFFFFF", 
-                          boxShadow: "0 2px 8px rgba(0,0,0,0.02)",
-                          transition: "all 0.2s ease"
-                        }}
-                      >
-                        <td style={{ padding: "1rem", borderTopLeftRadius: "10px", borderBottomLeftRadius: "10px" }}>
-                          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                            <div style={{ 
-                              width: "36px", 
-                              height: "36px", 
-                              borderRadius: "10px", 
-                              background: "rgba(37,99,235,0.1)", 
-                              display: "flex", 
-                              alignItems: "center", 
-                              justifyContent: "center",
-                              color: "#2563EB",
-                              flexShrink: 0
-                            }}>
-                              <Pill size={18} />
-                            </div>
-                            <div>
-                              <strong style={{ color: "#1E293B", fontSize: "0.95rem", display: "block" }}>{med.name}</strong>
-                              {med.notes && (
-                                <span style={{ fontSize: "0.78rem", color: "#64748B", display: "block", marginTop: "0.15rem" }}>
-                                  {med.notes.length > 35 ? `${med.notes.substring(0, 35)}...` : med.notes}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </td>
-
-                        <td style={{ padding: "1rem", fontSize: "0.9rem", color: "#1E293B", fontWeight: 500 }}>
-                          {med.dosage}
-                        </td>
-
-                        <td style={{ padding: "1rem" }}>
-                          <span style={{ 
-                            display: "inline-flex", 
-                            alignItems: "center", 
-                            gap: "0.3rem", 
-                            padding: "0.3rem 0.75rem", 
-                            borderRadius: "20px", 
-                            fontSize: "0.8rem", 
-                            fontWeight: 600,
-                            background: med.quantity <= 5 ? "rgba(239, 68, 68, 0.12)" : "rgba(16, 185, 129, 0.12)",
-                            color: med.quantity <= 5 ? "#EF4444" : "#10B981",
-                            border: `1px solid ${med.quantity <= 5 ? "rgba(239, 68, 68, 0.25)" : "rgba(16, 185, 129, 0.25)"}`
-                          }}>
-                            {med.quantity <= 5 && <AlertTriangle size={12} />}
-                            {med.quantity} remaining
+            {medicines.filter(m => m.quantity <= m.low_stock_threshold).length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                {medicines.filter(m => m.quantity <= m.low_stock_threshold).slice(0, 3).map(med => {
+                  const status = med.quantity <= 0 ? 'OUT OF STOCK' : 'LOW STOCK';
+                  const color = med.quantity <= 0 ? '#EF4444' : '#F59E0B';
+                  const estimatedDays = Math.max(0, Math.floor(med.quantity / med.daily_consumption));
+                  
+                  return (
+                    <div key={med.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', background: `rgba(${med.quantity <= 0 ? '239,68,68' : '245,158,11'},0.05)`, borderRadius: '10px', border: `1px solid rgba(${med.quantity <= 0 ? '239,68,68' : '245,158,11'},0.15)` }}>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: color, padding: '2px 6px', background: `rgba(${med.quantity <= 0 ? '239,68,68' : '245,158,11'},0.15)`, borderRadius: '4px', letterSpacing: '0.05em' }}>
+                            {status}
                           </span>
-                        </td>
-
-                        <td style={{ padding: "1rem" }}>
-                          <div style={{ display: "flex", gap: "0.35rem", flexWrap: "wrap" }}>
-                            {med.reminder_schedules?.map(s => (
-                              <span key={s.id} style={{ 
-                                padding: "0.25rem 0.6rem", 
-                                borderRadius: "6px", 
-                                background: "rgba(37,99,235,0.08)", 
-                                color: "#2563EB", 
-                                fontSize: "0.78rem",
-                                fontWeight: 600,
-                                border: "1px solid rgba(37,99,235,0.15)"
-                              }}>
-                                {s.scheduled_time}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-
-                        <td style={{ padding: "1rem", fontSize: "0.85rem", color: "#1E293B" }}>
-                          <span style={{ 
-                            padding: "0.25rem 0.65rem", 
-                            borderRadius: "6px", 
-                            background: "#F8FAFC", 
-                            fontSize: "0.8rem",
-                            border: "1px solid #E2E8F0"
-                          }}>
-                            {med.food_relation}
-                          </span>
-                        </td>
-
-                        <td style={{ padding: "1rem", fontSize: "0.8rem", color: "#64748B" }}>
-                          <div>{med.start_date}</div>
-                          <div style={{ fontSize: "0.75rem", opacity: 0.8 }}>to {med.end_date}</div>
-                        </td>
-
-                        <td style={{ padding: "1rem" }}>
-                          {isCompleted ? (
-                            <span className="badge" style={{ background: "rgba(99,102,241,0.12)", color: "#6366F1", border: "1px solid rgba(99,102,241,0.2)" }}>
-                              Completed
-                            </span>
-                          ) : isExpiring ? (
-                            <span className="badge" style={{ background: "rgba(245,158,11,0.12)", color: "#F59E0B", border: "1px solid rgba(245,158,11,0.2)" }}>
-                              Expiring Soon
-                            </span>
-                          ) : (
-                            <span className="badge badge-success" style={{ background: "rgba(16,185,129,0.12)", color: "#10B981", border: "1px solid rgba(16,185,129,0.2)" }}>
-                              Active
-                            </span>
-                          )}
-                        </td>
-
-                        <td style={{ padding: "1rem", textAlign: "right", borderTopRightRadius: "10px", borderBottomRightRadius: "10px" }}>
-                          <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end", alignItems: "center" }}>
-                            <button 
-                              onClick={() => openEditModal(med)} 
-                              className="btn"
-                              style={{ 
-                                display: "inline-flex", 
-                                alignItems: "center", 
-                                gap: "0.35rem", 
-                                padding: "0.4rem 0.85rem", 
-                                borderRadius: "8px", 
-                                fontSize: "0.8rem", 
-                                fontWeight: 600,
-                                background: "rgba(37,99,235,0.08)",
-                                color: "#2563EB",
-                                border: "1px solid rgba(37,99,235,0.2)",
-                                cursor: "pointer",
-                                transition: "all 0.2s ease"
-                              }}
-                            >
-                              <Edit size={14} /> Edit
-                            </button>
-
-                            <button 
-                              onClick={() => openDeleteConfirmation(med)} 
-                              className="btn"
-                              style={{ 
-                                display: "inline-flex", 
-                                alignItems: "center", 
-                                gap: "0.35rem", 
-                                padding: "0.4rem 0.85rem", 
-                                borderRadius: "8px", 
-                                fontSize: "0.8rem", 
-                                fontWeight: 600,
-                                background: "transparent",
-                                color: "#EF4444",
-                                border: "1.5px solid #EF4444",
-                                cursor: "pointer",
-                                transition: "all 0.2s ease",
-                              }}
-                              onMouseEnter={(e) => {
-                                e.currentTarget.style.background = "#EF4444";
-                                e.currentTarget.style.color = "#FFFFFF";
-                                e.currentTarget.style.boxShadow = "0 4px 12px rgba(239, 68, 68, 0.3)";
-                              }}
-                              onMouseLeave={(e) => {
-                                e.currentTarget.style.background = "transparent";
-                                e.currentTarget.style.color = "#EF4444";
-                                e.currentTarget.style.boxShadow = "none";
-                              }}
-                            >
-                              <Trash2 size={14} /> Delete
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-
-                  {filteredMedicines.length === 0 && (
-                    <tr>
-                      <td colSpan="8" style={{ textAlign: "center", padding: "3rem 2rem", color: "#64748B" }}>
-                        <Pill size={36} style={{ margin: "0 auto 0.75rem", opacity: 0.4 }} />
-                        <p style={{ margin: 0, fontSize: "1rem", fontWeight: 600 }}>No medications found matching your criteria.</p>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                        <div style={{ fontWeight: 700, color: '#F5FAFF', fontSize: '1rem' }}>{med.name} <span style={{ fontSize: '0.8rem', color: '#7A8FA0', fontWeight: 500 }}>{med.dosage}</span></div>
+                        <div style={{ fontSize: '0.8rem', color: '#C8DCF0', marginTop: '0.25rem' }}>{med.quantity} tablets remaining <span style={{ opacity: 0.5 }}>|</span> Threshold: {med.low_stock_threshold}</div>
+                      </div>
+                      <div style={{ textAlign: 'right' }}>
+                        <div style={{ fontSize: '0.8rem', color: '#7A8FA0', marginBottom: '0.4rem' }}>
+                          Refill in ~<strong style={{ color: '#F5FAFF' }}>{estimatedDays}</strong> days
+                        </div>
+                        <button className='btn btn-primary btn-sm' onClick={() => navigate('/refills')} style={{ padding: '0.4rem 0.8rem', fontSize: '0.75rem', background: '#2563EB', border: 'none' }}>
+                          Refill Now
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div style={{ padding: '2rem', textAlign: 'center', color: '#10B981', fontSize: '0.9rem', background: 'rgba(16,185,129,0.05)', borderRadius: '10px', border: '1px dashed rgba(16,185,129,0.2)' }}>
+                All medicines are sufficiently stocked.
+              </div>
+            )}
           </div>
+
         </main>
       </div>
 
-      {/* DELETE CONFIRMATION DIALOG MODAL */}
-      {showDeleteModal && (
-        <div className="modal-backdrop flex-center" style={{ 
-          position: "fixed", 
-          top: 0, 
-          left: 0, 
-          width: "100%", 
-          height: "100%", 
-          background: "rgba(0,0,0,0.6)", 
-          backdropFilter: "blur(4px)",
-          zIndex: 1100 
-        }}>
-          <div className="card modal-content" style={{ 
-            width: "440px", 
-            padding: "2rem", 
-            borderRadius: "20px", 
-            boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
-            border: "1px solid #E2E8F0",
-            textAlign: "center"
-          }}>
-            <div style={{ 
-              width: "56px", 
-              height: "56px", 
-              borderRadius: "50%", 
-              background: "rgba(239, 68, 68, 0.1)", 
-              color: "#EF4444", 
-              display: "flex", 
-              alignItems: "center", 
-              justifyContent: "center", 
-              margin: "0 auto 1.25rem" 
-            }}>
-              <Trash2 size={28} />
-            </div>
 
-            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.35rem", fontWeight: 800, color: "#1E293B" }}>
-              Delete Medicine
-            </h3>
-
-            <p style={{ margin: "0 0 1.75rem", fontSize: "0.92rem", color: "#64748B", lineHeight: 1.5 }}>
-              Are you sure you want to permanently delete this medicine?
-            </p>
-
-            {deletingMed && (
-              <div style={{ 
-                background: "#F8FAFC", 
-                padding: "0.75rem 1rem", 
-                borderRadius: "10px", 
-                marginBottom: "1.5rem",
-                fontSize: "0.88rem",
-                color: "#1E293B",
-                border: "1px solid #E2E8F0"
-              }}>
-                <strong>{deletingMed.name}</strong> ({deletingMed.dosage})
-              </div>
-            )}
-
-            <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
-              <button 
-                type="button" 
-                onClick={() => { setShowDeleteModal(false); setDeletingMed(null); }} 
-                disabled={isDeleting}
-                className="btn btn-secondary"
-                style={{ 
-                  flex: 1, 
-                  padding: "0.65rem 1.25rem", 
-                  borderRadius: "10px",
-                  fontSize: "0.9rem",
-                  fontWeight: 600
-                }}
-              >
-                Cancel
-              </button>
-
-              <button 
-                type="button" 
-                onClick={confirmDeleteMedicine}
-                disabled={isDeleting}
-                className="btn"
-                style={{ 
-                  flex: 1, 
-                  padding: "0.65rem 1.25rem", 
-                  borderRadius: "10px",
-                  fontSize: "0.9rem",
-                  fontWeight: 600,
-                  background: "#EF4444",
-                  color: "#FFFFFF",
-                  border: "none",
-                  boxShadow: "0 4px 14px rgba(239, 68, 68, 0.3)",
-                  cursor: isDeleting ? "not-allowed" : "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "0.5rem"
-                }}
-              >
-                {isDeleting ? (
-                  <>
-                    <RefreshCw size={16} className="spin" style={{ animation: "spin 1s linear infinite" }} />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 size={16} /> Delete
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Add Medicine Modal */}
       {showAddModal && (
@@ -1580,7 +1023,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
                 >
                   <Sparkles size={14} style={{ marginRight: "0.25rem" }} /> Scan OCR
                 </button>
-                <X size={20} style={{ cursor: "pointer", color: "#64748B" }} onClick={() => setShowAddModal(false)} />
+                <X size={20} style={{ cursor: "pointer", color: "#8FA7C2" }} onClick={() => setShowAddModal(false)} />
               </div>
             </div>
 
@@ -1611,11 +1054,13 @@ const PatientDashboard = ({ auth, setAuth }) => {
                 )}
                 
                 {!isValidatingMedicine && medicineValidationResult && (
-                  <div style={{ fontSize: "0.85rem", marginTop: "0.4rem", display: "flex", alignItems: "center", gap: "0.4rem", color: medicineValidationResult.is_valid ? "#10B981" : "#EF4444" }}>
+                  <div style={{ fontSize: "0.85rem", marginTop: "0.4rem", display: "flex", alignItems: "center", gap: "0.4rem", color: medicineValidationResult.is_valid ? "#10B981" : (medicineValidationResult.is_api_error ? "#F59E0B" : "#EF4444") }}>
                     {medicineValidationResult.is_valid ? (
-                      <>✓ Verified by Gemini AI</>
+                      <>✓ Medicine verified</>
+                    ) : medicineValidationResult.is_api_error ? (
+                      <>⚠️ Medicine verification service is temporarily unavailable. Please try again.</>
                     ) : (
-                      <>❌ {medicineValidationResult.reason || "Please enter a valid medicine name."}</>
+                      <>❌ Medicine could not be verified</>
                     )}
                   </div>
                 )}
@@ -1651,7 +1096,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.25rem" }}>
                   {medReminderTimes.map((t, index) => (
                     <div key={index} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                      <span style={{ fontSize: "0.85rem", color: "#64748B", width: "60px" }}>Time {index + 1}:</span>
+                      <span style={{ fontSize: "0.85rem", color: "#8FA7C2", width: "60px" }}>Time {index + 1}:</span>
                       <input
                         type="time"
                         className="form-input"
@@ -1715,11 +1160,11 @@ const PatientDashboard = ({ auth, setAuth }) => {
                   className="btn btn-primary"
                   disabled={
                     isValidatingMedicine ||
-                    !medicineValidationResult?.is_valid
+                    (!medicineValidationResult?.is_valid && !medicineValidationResult?.is_api_error)
                   }
                   style={{
-                    opacity: (isValidatingMedicine || !medicineValidationResult?.is_valid) ? 0.6 : 1,
-                    cursor: (isValidatingMedicine || !medicineValidationResult?.is_valid) ? "not-allowed" : "pointer"
+                    opacity: (isValidatingMedicine || (!medicineValidationResult?.is_valid && !medicineValidationResult?.is_api_error)) ? 0.6 : 1,
+                    cursor: (isValidatingMedicine || (!medicineValidationResult?.is_valid && !medicineValidationResult?.is_api_error)) ? "not-allowed" : "pointer"
                   }}
                 >
                   Add Medicine
@@ -1745,7 +1190,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
           <div className="card modal-content" style={{ width: "520px", padding: "2rem", maxHeight: "90vh", overflowY: "auto", borderRadius: "20px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
               <h3 className="card-title" style={{ margin: 0, fontSize: "1.25rem", fontWeight: 800 }}>Edit Medicine Details</h3>
-              <X size={20} style={{ cursor: "pointer", color: "#64748B" }} onClick={() => setShowEditModal(false)} />
+              <X size={20} style={{ cursor: "pointer", color: "#8FA7C2" }} onClick={() => setShowEditModal(false)} />
             </div>
 
             <form onSubmit={handleUpdateMedicine}>
@@ -1784,7 +1229,7 @@ const PatientDashboard = ({ auth, setAuth }) => {
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.25rem" }}>
                   {medReminderTimes.map((t, index) => (
                     <div key={index} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                      <span style={{ fontSize: "0.85rem", color: "#64748B", width: "60px" }}>Time {index + 1}:</span>
+                      <span style={{ fontSize: "0.85rem", color: "#8FA7C2", width: "60px" }}>Time {index + 1}:</span>
                       <input
                         type="time"
                         className="form-input"

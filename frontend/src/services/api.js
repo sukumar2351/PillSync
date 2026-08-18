@@ -118,15 +118,26 @@ export const adminService = {
     return response.data;
   },
 
+  createCaregiver: async (caregiverData) => {
+    const response = await api.post("/admin/caregivers", caregiverData);
+    return response.data;
+  },
+
   getUsersList: async () => {
     const response = await api.get("/admin/users");
+    return response.data;
+  },
+
+  getPatientsList: async () => {
+    const response = await api.get("/admin/patients");
     return response.data;
   },
 };
 
 export const medicineService = {
-  getMedicines: async () => {
-    const response = await api.get("/medicines/");
+  getMedicines: async (patientId = null) => {
+    const url = patientId ? `/medicines/?patient_id=${patientId}` : "/medicines/";
+    const response = await api.get(url);
     return response.data;
   },
 
@@ -187,6 +198,11 @@ export const medicineService = {
 };
 
 export const caregiverService = {
+  registerPatient: async (patientData) => {
+    const response = await api.post("/caregiver/patients", patientData);
+    return response.data;
+  },
+
   getAssignedPatients: async () => {
     const response = await api.get("/caregivers/patients");
     return response.data;
@@ -310,6 +326,21 @@ export const reportsService = {
     const response = await api.get(url);
     return response.data;
   },
+  getRefillPredictions: async (patientId = null) => {
+    const url = patientId ? `/refill/predictions?patient_id=${patientId}` : "/refill/predictions";
+    const response = await api.get(url);
+    return response.data;
+  },
+  getDosageAnalysis: async (patientId = null) => {
+    const url = patientId ? `/dosage-analysis?patient_id=${patientId}` : "/dosage-analysis";
+    const response = await api.get(url);
+    return response.data;
+  },
+  getAdherenceMetrics: async (patientId = null) => {
+    const url = patientId ? `/analytics/adherence?patient_id=${patientId}` : "/analytics/adherence";
+    const response = await api.get(url);
+    return response.data;
+  },
 };
 
 export const emergencyCardService = {
@@ -328,6 +359,13 @@ export const insightsService = {
   getInsights: async (patientId = null) => {
     const url = patientId ? `/insights/?patient_id=${patientId}` : "/insights/";
     const response = await api.get(url);
+    return response.data;
+  },
+};
+
+export const chatbotService = {
+  sendMessage: async (message, history) => {
+    const response = await api.post("/chat/", { message, history });
     return response.data;
   },
 };
