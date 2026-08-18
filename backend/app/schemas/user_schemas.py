@@ -232,7 +232,10 @@ class MedicineCreate(BaseModel):
     start_date: date
     end_date: date
     notes: Optional[str] = None
+    low_stock_threshold: int = Field(5, ge=0)
+    daily_consumption: int = Field(1, ge=1)
     reminder_times: List[str] = []
+    patient_id: Optional[int] = None
 
     @field_validator("food_relation")
     @classmethod
@@ -256,6 +259,8 @@ class MedicineUpdate(BaseModel):
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     notes: Optional[str] = None
+    low_stock_threshold: Optional[int] = Field(None, ge=0)
+    daily_consumption: Optional[int] = Field(None, ge=1)
 
     @field_validator("food_relation")
     @classmethod
@@ -295,11 +300,16 @@ class MedicineResponse(BaseModel):
     start_date: date
     end_date: date
     notes: Optional[str] = None
+    low_stock_threshold: int
+    daily_consumption: int
     created_at: datetime
     reminder_schedules: List[ReminderScheduleResponse] = []
 
     class Config:
         from_attributes = True
+
+class MedicineRefillRequest(BaseModel):
+    refill_quantity: int = Field(..., gt=0)
 
 
 # ----------------- REMINDER LOG SCHEMAS -----------------

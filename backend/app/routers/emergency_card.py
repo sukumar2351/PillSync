@@ -31,6 +31,20 @@ def get_emergency_card(
     """Retrieve emergency card info along with active medicines list."""
     target_user_id = current_user.id
     if patient_id and current_user.role.name in ["caregiver", "admin", "doctor"]:
+        if current_user.role.name == "caregiver":
+            from app.models.user_models import CaregiverProfile
+            cg_profile = db.query(CaregiverProfile).filter(CaregiverProfile.user_id == current_user.id).first()
+            if cg_profile:
+                is_assigned = db.query(PatientProfile).filter(
+                    PatientProfile.user_id == patient_id,
+                    ((PatientProfile.caregiver_id == cg_profile.id) |
+                     (PatientProfile.emergency_contact.like(f"%{cg_profile.full_name}%")))
+                ).first()
+                if not is_assigned:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail="Access denied. This patient is not assigned to you."
+                    )
         target_user_id = patient_id
 
     card = db.query(EmergencyCard).filter(EmergencyCard.user_id == target_user_id).first()

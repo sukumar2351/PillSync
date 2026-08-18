@@ -95,6 +95,8 @@ class Medicine(Base):
     start_date = Column(Date, nullable=False)
     end_date = Column(Date, nullable=False)
     notes = Column(Text, nullable=True)
+    low_stock_threshold = Column(Integer, server_default="5", default=5, nullable=False)
+    daily_consumption = Column(Integer, server_default="1", default=1, nullable=False)
     created_at = Column(DateTime, default=func.now())
 
     user = relationship("User", back_populates="medicines")

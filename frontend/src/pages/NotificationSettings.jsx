@@ -177,270 +177,264 @@ const NotificationSettings = ({ auth, setAuth }) => {
   };
 
   if (isLoading) {
-    return (
-      <div className="app-container">
-        <Sidebar role={auth.role} email={auth.email} />
-        <div className="main-content flex-center"><div className="spinner" /></div>
-      </div>
-    );
+    return <div style={{ padding: "2rem", color: "#C8DCF0" }}>Loading settings...</div>;
   }
 
-  const statusOk = ["queued", "sent", "delivered"].includes((deliveryStatus || "").toLowerCase());
+  const statusOk = deliveryStatus && deliveryStatus.toLowerCase() === "sent";
 
   return (
-    <div className="app-container">
-      <Sidebar role={auth.role} email={auth.email} />
-      <div className="main-content">
-        <Navbar pageTitle="Notification & Email Settings" />
+    <>
+      <div style={{ maxWidth: "1200px", margin: "0 auto", paddingBottom: "4rem", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
+        
+        {successMsg && (
+          <div className="alert alert-success stagger-1" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{successMsg}</span>
+            <button onClick={() => setSuccessMsg("")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: "2px" }}>✕</button>
+          </div>
+        )}
+        {errorMsg && (
+          <div className="alert alert-danger stagger-1" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{errorMsg}</span>
+            <button onClick={() => setErrorMsg("")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: "2px" }}>✕</button>
+          </div>
+        )}
 
-        <main className="content-area">
-          {successMsg && (
-            <div className="alert alert-success" style={{ marginBottom: "1rem", wordBreak: "break-all" }}>
-              {successMsg}
-            </div>
-          )}
-          {errorMsg && (
-            <div className="alert alert-danger" style={{ marginBottom: "1rem", wordBreak: "break-all" }}>
-              {errorMsg}
-            </div>
-          )}
+        <div className="stagger-1 grid grid-cols-3" style={{ gap: "1.75rem" }}>
+          
+          {/* ── Preferences Form ── */}
+          <div className="col-span-2" style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.14)", borderRadius: "16px", padding: "2rem" }}>
+            <h3 style={{ margin: "0 0 0.5rem", fontSize: "1.2rem", fontWeight: 800, color: "#F5FAFF", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <div style={{ width: 3, height: 18, background: "linear-gradient(180deg, #00E5FF, #3B82F6)", borderRadius: "2px" }} />
+              Configure Notification Preferences
+            </h3>
+            <p style={{ color: "#7A8FA0", fontSize: "0.85rem", marginBottom: "2rem", lineHeight: 1.5 }}>
+              Enable email notifications to receive automatic medicine alerts on your primary account email address whenever your medicine schedule is due.
+            </p>
 
-          <div className="grid grid-cols-3">
-            {/* ── Preferences Form ── */}
-            <div className="card col-span-2">
-              <h3 className="card-title">Configure Notification Preferences</h3>
-              <p style={{ color: "var(--text-light)", fontSize: "0.875rem", marginBottom: "1.5rem" }}>
-                Enable email notifications to receive automatic medicine alerts on your primary account email address
-                whenever your medicine schedule is due.
-              </p>
-
-              {/* Primary Email Editor */}
-              <div className="form-group" style={{ background: "var(--bg-secondary)", padding: "1.25rem", borderRadius: "12px", border: "1px solid var(--border)", marginBottom: "1.5rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-                  <label className="form-label" style={{ margin: 0, fontWeight: "600" }}>Primary Account Email</label>
-                  {!isEditingPrimaryEmail && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewPrimaryEmail(auth.email || "");
-                        setConfirmPassword("");
-                        setEmailUpdateError("");
-                        setEmailUpdateSuccess("");
-                        setIsEditingPrimaryEmail(true);
-                      }}
-                      className="btn-link"
-                      style={{ fontSize: "0.85rem", background: "none", border: "none", color: "var(--primary-color)", cursor: "pointer", fontWeight: "bold" }}
-                    >
-                      ✏️ Edit
-                    </button>
-                  )}
-                </div>
-
-                {emailUpdateSuccess && (
-                  <div className="alert alert-success" style={{ fontSize: "0.8rem", padding: "6px 12px", marginBottom: "0.75rem" }}>
-                    {emailUpdateSuccess}
-                  </div>
-                )}
-                {emailUpdateError && (
-                  <div className="alert alert-danger" style={{ fontSize: "0.8rem", padding: "6px 12px", marginBottom: "0.75rem" }}>
-                    {emailUpdateError}
-                  </div>
-                )}
-
-                {isEditingPrimaryEmail ? (
-                  <form onSubmit={handleUpdatePrimaryEmail} style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <div>
-                      <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>New Email Address</span>
-                      <input
-                        type="email"
-                        className="form-input"
-                        value={newPrimaryEmail}
-                        onChange={(e) => setNewPrimaryEmail(e.target.value)}
-                        placeholder="Enter new primary email"
-                        required
-                        disabled={updatingEmail}
-                      />
-                    </div>
-                    <div>
-                      <span style={{ fontSize: "0.75rem", color: "var(--text-light)" }}>Confirm Account Password</span>
-                      <input
-                        type="password"
-                        className="form-input"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Verify current password"
-                        required
-                        disabled={updatingEmail}
-                      />
-                    </div>
-                    <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.25rem" }}>
-                      <button
-                        type="submit"
-                        className="btn btn-primary"
-                        style={{ padding: "0.4rem 1rem", fontSize: "0.85rem" }}
-                        disabled={updatingEmail}
-                      >
-                        {updatingEmail ? "Updating..." : "Update Email"}
-                      </button>
-                      <button
-                        type="button"
-                        className="btn btn-secondary"
-                        style={{ padding: "0.4rem 1rem", fontSize: "0.85rem" }}
-                        onClick={() => setIsEditingPrimaryEmail(false)}
-                        disabled={updatingEmail}
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  </form>
-                ) : (
-                  <input
-                    type="email"
-                    className="form-input"
-                    value={auth.email || ""}
-                    disabled
-                    style={{ background: "var(--bg-base)", cursor: "not-allowed", opacity: 0.85 }}
-                  />
-                )}
-              </div>
-
-              {/* Main Preferences Form */}
-              <form onSubmit={handleSave}>
-                <div className="form-group" style={{ marginBottom: "1.5rem", display: "flex", gap: "2rem", flexWrap: "wrap" }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "600", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={emailEnabled}
-                      onChange={(e) => setEmailEnabled(e.target.checked)}
-                      style={{ width: "1.2rem", height: "1.2rem" }}
-                      disabled={saving || testing}
-                    />
-                    Enable Email Reminders (Gmail SMTP)
-                  </label>
-
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "600", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={browserNotifications}
-                      onChange={(e) => setBrowserNotifications(e.target.checked)}
-                      style={{ width: "1.2rem", height: "1.2rem" }}
-                      disabled={saving || testing}
-                    />
-                    Enable Browser Notifications
-                  </label>
-                </div>
-
-                {/* Primary Email Toggle */}
-                <div className="form-group" style={{ marginBottom: "1.5rem", background: "rgba(0,0,0,0.02)", padding: "1rem", borderRadius: "8px" }}>
-                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontWeight: "600", cursor: "pointer" }}>
-                    <input
-                      type="checkbox"
-                      checked={usePrimaryEmail}
-                      onChange={(e) => setUsePrimaryEmail(e.target.checked)}
-                      style={{ width: "1.1rem", height: "1.1rem" }}
-                      disabled={saving || testing}
-                    />
-                    Use Primary Email for Reminders
-                  </label>
-                  <small style={{ color: "var(--text-light)", display: "block", marginTop: "0.25rem", marginLeft: "1.6rem" }}>
-                    When enabled, reminder alerts are automatically redirected to your primary account email.
-                  </small>
-                </div>
-
-                {/* Optional Custom Email */}
-                {!usePrimaryEmail && (
-                  <div className="form-group" style={{ marginBottom: "1.5rem" }}>
-                    <label className="form-label">Reminder Email</label>
-                    <input
-                      type="email"
-                      className="form-input"
-                      value={reminderEmail}
-                      onChange={(e) => setReminderEmail(e.target.value)}
-                      placeholder="Enter custom reminder email address"
-                      disabled={saving || testing}
-                      required
-                    />
-                    <small style={{ color: "var(--text-light)", marginTop: "0.25rem", display: "block" }}>
-                      Emails will be delivered here for all active medication tracking schedules.
-                    </small>
-                  </div>
-                )}
-
-                <div className="form-group" style={{ marginBottom: "1.25rem" }}>
-                  <label className="form-label">Reminder Frequency</label>
-                  <select
-                    className="form-input"
-                    value={notificationFrequency}
-                    onChange={(e) => setNotificationFrequency(e.target.value)}
-                    disabled={saving || testing}
-                  >
-                    <option value="Daily">Daily</option>
-                    <option value="Weekly">Weekly</option>
-                  </select>
-                </div>
-
-                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-                  <button type="submit" className="btn btn-primary" disabled={saving || testing}>
-                    {saving ? "Saving..." : "Save Preferences"}
-                  </button>
+            {/* Primary Email Editor */}
+            <div style={{ background: "#081426", padding: "1.5rem", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.05)", marginBottom: "2rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                <label style={{ margin: 0, fontWeight: 700, color: "#C8DCF0", fontSize: "0.95rem" }}>Primary Account Email</label>
+                {!isEditingPrimaryEmail && (
                   <button
                     type="button"
-                    onClick={handleTestEmail}
-                    className="btn btn-secondary"
-                    disabled={saving || testing}
-                    title="Send a real test email via Gmail SMTP"
+                    onClick={() => {
+                      setNewPrimaryEmail(auth.email || "");
+                      setConfirmPassword("");
+                      setEmailUpdateError("");
+                      setEmailUpdateSuccess("");
+                      setIsEditingPrimaryEmail(true);
+                    }}
+                    style={{ fontSize: "0.75rem", background: "rgba(0,229,255,0.1)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF", cursor: "pointer", fontWeight: 800, padding: "0.3rem 0.75rem", borderRadius: "8px", transition: "all 0.2s ease" }}
                   >
-                    {testing ? "Sending via SMTP..." : "Send Test Email"}
+                    EDIT EMAIL
                   </button>
-                </div>
-              </form>
-            </div>
-
-            {/* ── Email Status Panel ── */}
-            <div className="card col-span-1" style={{ background: "var(--bg-secondary)", borderColor: "var(--border)" }}>
-              <h3 className="card-title" style={{ color: "var(--text-primary)" }}>Gmail SMTP Status</h3>
-
-              <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                <div>
-                  <span className="info-label-block" style={{ fontSize: "0.75rem", color: "var(--text-light)", display: "block" }}>Connection Status</span>
-                  <span className={`badge ${statusOk ? "badge-success" : deliveryStatus === "failed" ? "badge-danger" : "badge-secondary"}`}>
-                    {deliveryStatus || "Not configured"}
-                  </span>
-                </div>
-
-                {smtpServer && (
-                  <div>
-                    <span className="info-label-block" style={{ fontSize: "0.75rem", color: "var(--text-light)", display: "block" }}>Email Provider</span>
-                    <code style={{ fontSize: "0.8rem", background: "var(--bg-base)", padding: "2px 6px", borderRadius: "4px", wordBreak: "break-all" }}>
-                      {smtpServer}
-                    </code>
-                  </div>
-                )}
-
-                <div>
-                  <span className="info-label-block" style={{ fontSize: "0.75rem", color: "var(--text-light)", display: "block" }}>Recipient Email</span>
-                  <span style={{ fontSize: "0.85rem", color: "var(--text-primary)", wordBreak: "break-all" }}>
-                    {usePrimaryEmail ? auth.email : (reminderEmail || auth.email)}
-                  </span>
-                </div>
-
-                <div>
-                  <span className="info-label-block" style={{ fontSize: "0.75rem", color: "var(--text-light)", display: "block" }}>Last Email Sent</span>
-                  <span style={{ fontSize: "0.85rem", fontFamily: "monospace", color: "var(--text-primary)" }}>{lastEmailSent}</span>
-                </div>
-
-                {emailError && (
-                  <div>
-                    <span className="info-label-block" style={{ fontSize: "0.75rem", color: "var(--text-light)", display: "block" }}>Last Error</span>
-                    <span style={{ fontSize: "0.8rem", color: "#dc2626", wordBreak: "break-word" }}>{emailError}</span>
-                  </div>
                 )}
               </div>
+
+              {emailUpdateSuccess && (
+                <div className="alert alert-success" style={{ fontSize: "0.8rem", padding: "8px 12px", marginBottom: "1rem" }}>
+                  {emailUpdateSuccess}
+                </div>
+              )}
+              {emailUpdateError && (
+                <div className="alert alert-danger" style={{ fontSize: "0.8rem", padding: "8px 12px", marginBottom: "1rem" }}>
+                  {emailUpdateError}
+                </div>
+              )}
+
+              {isEditingPrimaryEmail ? (
+                <form onSubmit={handleUpdatePrimaryEmail} style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+                  <div>
+                    <span style={{ fontSize: "0.75rem", color: "#9FB3C8", fontWeight: 600, display: "block", marginBottom: "0.35rem" }}>New Email Address</span>
+                    <input
+                      type="email"
+                      className="form-input profile-input-element"
+                      value={newPrimaryEmail}
+                      onChange={(e) => setNewPrimaryEmail(e.target.value)}
+                      placeholder="Enter new primary email"
+                      required
+                      disabled={updatingEmail}
+                    />
+                  </div>
+                  <div>
+                    <span style={{ fontSize: "0.75rem", color: "#9FB3C8", fontWeight: 600, display: "block", marginBottom: "0.35rem" }}>Confirm Account Password</span>
+                    <input
+                      type="password"
+                      className="form-input profile-input-element"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Verify current password"
+                      required
+                      disabled={updatingEmail}
+                    />
+                  </div>
+                  <div style={{ display: "flex", gap: "0.75rem", marginTop: "0.5rem" }}>
+                    <button type="submit" disabled={updatingEmail} style={{ background: "linear-gradient(135deg, #00E5FF, #3B82F6)", color: "#050B18", fontWeight: 800, padding: "0.5rem 1.25rem", border: "none", borderRadius: "8px", fontSize: "0.85rem", cursor: "pointer" }}>
+                      {updatingEmail ? "Updating..." : "Update Email"}
+                    </button>
+                    <button type="button" onClick={() => setIsEditingPrimaryEmail(false)} disabled={updatingEmail} style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.2)", color: "#F5FAFF", padding: "0.5rem 1.25rem", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 700, cursor: "pointer" }}>
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <input
+                  type="email"
+                  className="form-input profile-input-element"
+                  value={auth.email || ""}
+                  disabled
+                  style={{ opacity: 0.7 }}
+                />
+              )}
+            </div>
+
+            {/* Main Preferences Form */}
+            <form onSubmit={handleSave}>
+              <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap", marginBottom: "2rem" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontWeight: 700, cursor: "pointer", color: "#F5FAFF", fontSize: "0.9rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={emailEnabled}
+                    onChange={(e) => setEmailEnabled(e.target.checked)}
+                    style={{ width: "1.25rem", height: "1.25rem", accentColor: "#00E5FF" }}
+                    disabled={saving || testing}
+                  />
+                  Enable Email Reminders (SMTP)
+                </label>
+
+                <label style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontWeight: 700, cursor: "pointer", color: "#F5FAFF", fontSize: "0.9rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={browserNotifications}
+                    onChange={(e) => setBrowserNotifications(e.target.checked)}
+                    style={{ width: "1.25rem", height: "1.25rem", accentColor: "#00E5FF" }}
+                    disabled={saving || testing}
+                  />
+                  Enable Browser Notifications
+                </label>
+              </div>
+
+              {/* Primary Email Toggle */}
+              <div style={{ marginBottom: "1.5rem", background: "rgba(0,229,255,0.03)", padding: "1.25rem", borderRadius: "12px", border: "1px solid rgba(0,229,255,0.1)" }}>
+                <label style={{ display: "flex", alignItems: "center", gap: "0.6rem", fontWeight: 700, cursor: "pointer", color: "#C8DCF0", fontSize: "0.9rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={usePrimaryEmail}
+                    onChange={(e) => setUsePrimaryEmail(e.target.checked)}
+                    style={{ width: "1.1rem", height: "1.1rem", accentColor: "#00E5FF" }}
+                    disabled={saving || testing}
+                  />
+                  Use Primary Email for Reminders
+                </label>
+                <small style={{ color: "#7A8FA0", display: "block", marginTop: "0.4rem", marginLeft: "1.7rem" }}>
+                  When enabled, reminder alerts are automatically redirected to your primary account email.
+                </small>
+              </div>
+
+              {/* Optional Custom Email */}
+              {!usePrimaryEmail && (
+                <div style={{ marginBottom: "1.5rem" }}>
+                  <label className="form-label" style={{ color: "#9FB3C8", fontWeight: 600 }}>Custom Reminder Email</label>
+                  <input
+                    type="email"
+                    className="form-input profile-input-element"
+                    value={reminderEmail}
+                    onChange={(e) => setReminderEmail(e.target.value)}
+                    placeholder="Enter custom reminder email address"
+                    disabled={saving || testing}
+                    required
+                  />
+                  <small style={{ color: "#7A8FA0", marginTop: "0.4rem", display: "block" }}>
+                    Emails will be delivered here for all active medication tracking schedules.
+                  </small>
+                </div>
+              )}
+
+              <div style={{ marginBottom: "2.5rem" }}>
+                <label className="form-label" style={{ color: "#9FB3C8", fontWeight: 600 }}>Reminder Frequency</label>
+                <select
+                  className="form-input profile-input-element"
+                  value={notificationFrequency}
+                  onChange={(e) => setNotificationFrequency(e.target.value)}
+                  disabled={saving || testing}
+                >
+                  <option value="Daily">Daily Summary</option>
+                  <option value="Weekly">Weekly Digest</option>
+                </select>
+              </div>
+
+              <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: "1.5rem" }}>
+                <button type="submit" disabled={saving || testing} style={{ background: "linear-gradient(135deg, #00E5FF, #3B82F6)", color: "#050B18", fontWeight: 800, padding: "0.8rem 2rem", border: "none", borderRadius: "10px", fontSize: "0.9rem", cursor: "pointer", boxShadow: "0 0 15px rgba(0,229,255,0.2)" }}>
+                  {saving ? "Saving..." : "Save Preferences"}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleTestEmail}
+                  disabled={saving || testing}
+                  style={{ background: "rgba(0,229,255,0.05)", border: "1px solid rgba(0,229,255,0.2)", color: "#00E5FF", padding: "0.8rem 1.5rem", borderRadius: "10px", fontSize: "0.9rem", fontWeight: 700, cursor: "pointer", transition: "all 0.2s ease" }}
+                >
+                  {testing ? "Sending..." : "Send Test Email"}
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* ── Email Status Panel ── */}
+          <div className="col-span-1" style={{ background: "#081426", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "16px", padding: "2rem", height: "fit-content" }}>
+            <h3 style={{ margin: "0 0 1.5rem", fontSize: "1.1rem", fontWeight: 800, color: "#E8F4FF", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              SMTP Delivery Status
+            </h3>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <div>
+                <span style={{ fontSize: "0.75rem", color: "#7A8FA0", display: "block", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.25rem" }}>Connection Status</span>
+                <span style={{ 
+                  background: statusOk ? "rgba(34,197,94,0.15)" : deliveryStatus === "failed" ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.1)", 
+                  color: statusOk ? "#22C55E" : deliveryStatus === "failed" ? "#EF4444" : "#9FB3C8", 
+                  padding: "0.25rem 0.75rem", 
+                  borderRadius: "6px", 
+                  fontSize: "0.75rem", 
+                  fontWeight: 800,
+                  border: `1px solid ${statusOk ? "rgba(34,197,94,0.3)" : deliveryStatus === "failed" ? "rgba(239,68,68,0.3)" : "rgba(255,255,255,0.2)"}`
+                }}>
+                  {deliveryStatus || "NOT CONFIGURED"}
+                </span>
+              </div>
+
+              {smtpServer && (
+                <div>
+                  <span style={{ fontSize: "0.75rem", color: "#7A8FA0", display: "block", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.25rem" }}>Email Provider</span>
+                  <code style={{ fontSize: "0.8rem", background: "rgba(0,0,0,0.3)", padding: "4px 8px", borderRadius: "6px", color: "#C8DCF0", wordBreak: "break-all" }}>
+                    {smtpServer}
+                  </code>
+                </div>
+              )}
+
+              <div>
+                <span style={{ fontSize: "0.75rem", color: "#7A8FA0", display: "block", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.25rem" }}>Recipient Email</span>
+                <span style={{ fontSize: "0.85rem", color: "#00E5FF", wordBreak: "break-all", fontWeight: 600 }}>
+                  {usePrimaryEmail ? auth.email : (reminderEmail || auth.email)}
+                </span>
+              </div>
+
+              <div>
+                <span style={{ fontSize: "0.75rem", color: "#7A8FA0", display: "block", textTransform: "uppercase", fontWeight: 700, marginBottom: "0.25rem" }}>Last Email Sent</span>
+                <span style={{ fontSize: "0.85rem", color: "#9FB3C8", fontFamily: "monospace" }}>{lastEmailSent}</span>
+              </div>
+
+              {emailError && (
+                <div style={{ background: "rgba(239,68,68,0.05)", padding: "0.75rem", borderRadius: "8px", border: "1px dashed rgba(239,68,68,0.2)" }}>
+                  <span style={{ fontSize: "0.7rem", color: "#EF4444", display: "block", textTransform: "uppercase", fontWeight: 800, marginBottom: "0.25rem" }}>Last Error</span>
+                  <span style={{ fontSize: "0.75rem", color: "#FCA5A5", wordBreak: "break-word" }}>{emailError}</span>
+                </div>
+              )}
             </div>
           </div>
-        </main>
+
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

@@ -38,143 +38,129 @@ const OCRHistory = ({ auth }) => {
   };
 
   return (
-    <div className="app-container" style={{ display: "flex", height: "100vh", overflow: "hidden", backgroundColor: "#F8FAFC" }}>
-      <Sidebar role={auth?.role} email={auth?.email} />
+    <>
+      <div style={{ maxWidth: "1440px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1.75rem" }}>
+        {error && (
+          <div className="alert alert-danger stagger-1" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{error}</span>
+            <button onClick={() => setError("")} style={{ background: "none", border: "none", color: "inherit", cursor: "pointer", padding: "2px" }}>✕</button>
+          </div>
+        )}
 
-      <div className="main-content" style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto" }}>
-        <Navbar pageTitle="Prescription OCR Scan History" />
+        {/* ═══════════════════════════════════════════════════════
+            HERO WELCOME HEADER
+        ═══════════════════════════════════════════════════════ */}
+        <div className="stagger-1" style={{
+          background: "linear-gradient(135deg, #0a1628 0%, #170f2b 50%, #0a1a35 100%)",
+          border: "1px solid rgba(0,229,255,0.18)",
+          borderRadius: "16px",
+          padding: "1.75rem 2rem",
+          position: "relative",
+          overflow: "hidden",
+          boxShadow: "0 0 30px rgba(0,229,255,0.06)",
+        }}>
+          <div style={{ position: "absolute", top: -60, right: -40, width: 200, height: 200, borderRadius: "50%", background: "radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%)", pointerEvents: "none" }} />
+          <div style={{ position: "absolute", bottom: -50, left: "30%", width: 160, height: 160, borderRadius: "50%", background: "radial-gradient(circle, rgba(59,130,246,0.06) 0%, transparent 70%)", pointerEvents: "none" }} />
 
-        <main className="content-area" style={{ padding: "2rem", maxWidth: "1300px", margin: "0 auto", width: "100%" }}>
-          {error && <div className="alert alert-danger" style={{ marginBottom: "1.5rem" }}>{error}</div>}
-
-          {/* Action Banner */}
-          <div
-            className="page-section stagger-1 card"
-            style={{
-              padding: "1.75rem 2rem",
-              borderRadius: "20px",
-              background: "linear-gradient(135deg, #1E1B4B 0%, #1E293B 100%)",
-              color: "#FFFFFF",
-              marginBottom: "2rem",
-              display: "flex",
-              justify: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "1rem"
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-              <div
-                style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "14px",
-                  background: "rgba(96, 165, 250, 0.15)",
-                  display: "flex",
-                  alignItems: "center",
-                  justify: "center",
-                  color: "#60A5FA"
-                }}
-              >
-                <Sparkles size={26} />
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1.25rem", position: "relative", zIndex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "1.25rem" }}>
+              <div style={{ width: "52px", height: "52px", borderRadius: "14px", background: "rgba(139, 92, 246, 0.15)", display: "flex", alignItems: "center", justifyContent: "center", color: "#8B5CF6", border: "1px solid rgba(139,92,246,0.3)" }}>
+                <Sparkles size={28} />
               </div>
               <div>
-                <h2 style={{ margin: 0, fontSize: "1.35rem", fontWeight: 800 }}>Prescription Scan History</h2>
-                <span style={{ fontSize: "0.85rem", color: "#94A3B8" }}>
-                  Archived digital OCR extractions, prescription records, and matched medicine details
-                </span>
+                <h1 style={{ margin: 0, fontSize: "1.5rem", fontWeight: 800, color: "#F5FAFF", letterSpacing: "-0.03em" }}>
+                  Prescription Scan History
+                </h1>
+                <p style={{ margin: "0.25rem 0 0", color: "#7A8FA0", fontSize: "0.9rem" }}>
+                  Archived digital OCR extractions and auto-matched medicine details.
+                </p>
               </div>
             </div>
 
-            <button
-              onClick={() => setShowUploadModal(true)}
-              className="btn btn-primary"
-              style={{ background: "#2563EB", fontWeight: 700, fontSize: "0.85rem" }}
-            >
-              <Plus size={16} style={{ marginRight: "0.4rem" }} /> Upload New Prescription OCR
+            <button onClick={() => setShowUploadModal(true)} style={{ background: "linear-gradient(135deg, #8B5CF6, #3B82F6)", color: "#fff", border: "none", padding: "0.6rem 1.2rem", borderRadius: "10px", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem", boxShadow: "0 4px 15px rgba(139,92,246,0.3)", transition: "all 0.2s ease" }}>
+              <Plus size={16} /> Upload New OCR
             </button>
           </div>
+        </div>
 
-          {/* Table Card */}
-          <div className="page-section stagger-2 card" style={{ padding: "1.75rem", borderRadius: "20px", background: "#FFFFFF" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: "#1E293B" }}>
-                Scan Records ({history.length})
-              </h3>
-            </div>
+        {/* ═══════════════════════════════════════════════════════
+            SCAN RECORDS TABLE
+        ═══════════════════════════════════════════════════════ */}
+        <div className="stagger-2">
+          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.1rem" }}>
+            <div style={{ width: 3, height: 20, background: "linear-gradient(180deg, #8B5CF6, #3B82F6)", borderRadius: "2px", boxShadow: "0 0 8px rgba(139,92,246,0.4)" }} />
+            <h2 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "#C8DCF0" }}>SCAN RECORDS ({history.length})</h2>
+          </div>
 
+          <div style={{ background: "#0B1729", border: "1px solid rgba(0,229,255,0.14)", borderRadius: "14px", overflow: "hidden", minHeight: "300px" }}>
+            
             {isLoading && (
-              <div style={{ padding: "2rem", textAlign: "center", color: "#64748B" }}>Loading scan history...</div>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "300px", color: "#526070" }}>
+                <div className="spinner" style={{ marginBottom: "1rem" }} />
+                <span>Retrieving OCR scan history...</span>
+              </div>
             )}
 
             {!isLoading && history.length === 0 && (
-              <div style={{ padding: "3rem 1rem", textAlign: "center", color: "#64748B" }}>
-                <FileText size={40} color="#CBD5E1" style={{ marginBottom: "0.75rem" }} />
-                <h4 style={{ margin: "0 0 0.3rem", color: "#1E293B" }}>No Prescription Scans Yet</h4>
-                <p style={{ margin: "0 0 1rem", fontSize: "0.85rem" }}>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "300px", color: "#526070", padding: "2rem", textAlign: "center" }}>
+                <FileText size={48} color="rgba(139,92,246,0.3)" style={{ marginBottom: "1rem" }} />
+                <h3 style={{ margin: "0 0 0.5rem", color: "#9FB3C8", fontWeight: 700, fontSize: "1.1rem" }}>No Prescription Scans Yet</h3>
+                <p style={{ margin: "0 0 1.5rem", fontSize: "0.85rem", maxWidth: "400px" }}>
                   Upload a prescription image or PDF to extract medication schedules automatically.
                 </p>
-                <button onClick={() => setShowUploadModal(true)} className="btn btn-primary" style={{ fontSize: "0.82rem" }}>
-                  Upload Prescription Now
+                <button onClick={() => setShowUploadModal(true)} style={{ background: "rgba(139,92,246,0.1)", color: "#8B5CF6", border: "1px solid rgba(139,92,246,0.2)", padding: "0.6rem 1.2rem", borderRadius: "10px", fontWeight: 700, fontSize: "0.85rem", cursor: "pointer", display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <Plus size={16} /> Upload Prescription Now
                 </button>
               </div>
             )}
 
             {!isLoading && history.length > 0 && (
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem", textAlign: "left" }}>
+              <div className="table-container compact-table" style={{ border: "none", boxShadow: "none", margin: 0 }}>
+                <table className="table" style={{ fontSize: "0.85rem" }}>
                   <thead>
-                    <tr style={{ background: "#F8FAFC", borderBottom: "1px solid #E2E8F0", color: "#475569" }}>
-                      <th style={{ padding: "0.85rem 1rem" }}>Upload Date</th>
-                      <th style={{ padding: "0.85rem 1rem" }}>File Name</th>
-                      <th style={{ padding: "0.85rem 1rem" }}>Format</th>
-                      <th style={{ padding: "0.85rem 1rem" }}>File Size</th>
-                      <th style={{ padding: "0.85rem 1rem" }}>Medicines Extracted</th>
-                      <th style={{ padding: "0.85rem 1rem" }}>Status</th>
-                      <th style={{ padding: "0.85rem 1rem", textAlign: "center" }}>Actions</th>
+                    <tr>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>Upload Date</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>File Name</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>Format</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>Size</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>Extracted</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em" }}>Status</th>
+                      <th style={{ background: "#081426", color: "#526070", borderColor: "rgba(0,229,255,0.08)", textTransform: "uppercase", fontSize: "0.65rem", letterSpacing: "0.05em", textAlign: "right" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {history.map((record) => (
-                      <tr key={record.id} style={{ borderBottom: "1px solid #F1F5F9" }} className="hover-card">
-                        <td style={{ padding: "0.85rem 1rem", color: "#64748B" }}>
+                    {history.map((record, idx) => (
+                      <tr key={record.id} style={{ borderColor: "rgba(0,229,255,0.06)", background: idx % 2 === 0 ? "transparent" : "rgba(0,229,255,0.01)" }}>
+                        <td style={{ color: "#7A8FA0" }}>
                           {new Date(record.created_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
                         </td>
-                        <td style={{ padding: "0.85rem 1rem", fontWeight: 700, color: "#1E293B" }}>
+                        <td style={{ fontWeight: 700, color: "#E8F4FF" }}>
                           {record.filename}
                         </td>
-                        <td style={{ padding: "0.85rem 1rem" }}>
-                          <span className="badge badge-primary" style={{ fontSize: "0.72rem" }}>
+                        <td>
+                          <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "3px 9px", borderRadius: "99px", background: "rgba(0,229,255,0.1)", color: "#00E5FF", textTransform: "uppercase", letterSpacing: "0.05em" }}>
                             {record.file_type}
                           </span>
                         </td>
-                        <td style={{ padding: "0.85rem 1rem", color: "#64748B" }}>
+                        <td style={{ color: "#7A8FA0" }}>
                           {(record.file_size_bytes / 1024).toFixed(1)} KB
                         </td>
-                        <td style={{ padding: "0.85rem 1rem", fontWeight: 800, color: "#2563EB" }}>
+                        <td style={{ fontWeight: 800, color: "#8B5CF6" }}>
                           {record.medicines_count} Items
                         </td>
-                        <td style={{ padding: "0.85rem 1rem" }}>
-                          <span
-                            style={{
-                              padding: "0.25rem 0.6rem",
-                              borderRadius: "12px",
-                              fontSize: "0.74rem",
-                              fontWeight: 800,
-                              background: "#DCFCE7",
-                              color: "#15803D"
-                            }}
-                          >
-                            {record.ocr_status}
+                        <td>
+                          <span style={{ fontSize: "0.65rem", fontWeight: 700, padding: "3px 9px", borderRadius: "99px", background: record.ocr_status === "Completed" ? "rgba(34,197,94,0.1)" : "rgba(245,158,11,0.1)", color: record.ocr_status === "Completed" ? "#22C55E" : "#F59E0B", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+                            {record.ocr_status || "Completed"}
                           </span>
                         </td>
-                        <td style={{ padding: "0.85rem 1rem", textAlign: "center" }}>
+                        <td style={{ textAlign: "right" }}>
                           <button
                             onClick={() => handleViewDetail(record.id)}
-                            className="btn btn-secondary"
-                            style={{ fontSize: "0.78rem", padding: "0.3rem 0.65rem" }}
+                            style={{ padding: "4px 10px", fontSize: "0.72rem", fontWeight: 600, borderRadius: "7px", background: "rgba(139,92,246,0.1)", border: "1px solid rgba(139,92,246,0.2)", color: "#8B5CF6", cursor: "pointer", fontFamily: "inherit", display: "inline-flex", alignItems: "center", gap: "4px", transition: "all 0.12s ease" }}
+                            onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(139,92,246,0.2)"; }}
+                            onMouseLeave={(e) => { e.currentTarget.style.background = "rgba(139,92,246,0.1)"; }}
                           >
-                            <Eye size={14} style={{ marginRight: "0.2rem" }} /> View Details
+                            <Eye size={12} /> View Details
                           </button>
                         </td>
                       </tr>
@@ -184,71 +170,56 @@ const OCRHistory = ({ auth }) => {
               </div>
             )}
           </div>
-        </main>
-      </div>
+        </div>
 
-      {/* Record Detail Modal */}
-      {selectedRecord && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            alignItems: "center",
-            justify: "center",
-            padding: "1rem"
-          }}
-        >
-          <div
-            className="card modal-content"
-            style={{ width: "600px", padding: "1.75rem", borderRadius: "20px", background: "#FFFFFF" }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem" }}>
-              <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800, color: "#1E293B" }}>
-                Prescription Scan Details #{selectedRecord.id}
-              </h3>
-              <button
-                onClick={() => setSelectedRecord(null)}
-                style={{ background: "none", border: "none", color: "#64748B", cursor: "pointer" }}
-              >
-                ✕
-              </button>
-            </div>
+        {/* ═══════════════════════════════════════════════════════
+            MODALS
+        ═══════════════════════════════════════════════════════ */}
+        {selectedRecord && (
+          <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "rgba(0, 0, 0, 0.7)", backdropFilter: "blur(6px)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }}>
+            <div style={{ width: "100%", maxWidth: "600px", padding: "2rem", borderRadius: "20px", background: "#0B1729", border: "1px solid rgba(139,92,246,0.2)", boxShadow: "0 20px 40px rgba(0,0,0,0.5)" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <div style={{ width: 3, height: 20, background: "linear-gradient(180deg, #8B5CF6, #3B82F6)", borderRadius: "2px" }} />
+                  <h3 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 800, color: "#F5FAFF" }}>
+                    Scan Details #{selectedRecord.id}
+                  </h3>
+                </div>
+                <button onClick={() => setSelectedRecord(null)} style={{ background: "none", border: "none", color: "#526070", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", padding: "4px" }} onMouseEnter={(e) => e.currentTarget.style.color = "#8B5CF6"} onMouseLeave={(e) => e.currentTarget.style.color = "#526070"}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+              </div>
 
-            <div style={{ marginBottom: "1rem", fontSize: "0.88rem", color: "#475569" }}>
-              <div><strong>File Name:</strong> {selectedRecord.filename}</div>
-              <div><strong>Scan Date:</strong> {new Date(selectedRecord.created_at).toLocaleString()}</div>
-              <div><strong>Extracted Count:</strong> {selectedRecord.medicines_count} Medications</div>
-            </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.5rem", fontSize: "0.85rem", background: "#081426", padding: "1rem", borderRadius: "12px", border: "1px solid rgba(0,229,255,0.08)" }}>
+                <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>File Name</span><strong style={{ color: "#E8F4FF" }}>{selectedRecord.filename}</strong></div>
+                <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Scan Date</span><strong style={{ color: "#E8F4FF" }}>{new Date(selectedRecord.created_at).toLocaleString()}</strong></div>
+                <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Extracted Items</span><strong style={{ color: "#8B5CF6" }}>{selectedRecord.medicines_count} Medications</strong></div>
+                <div><span style={{ color: "#526070", fontSize: "0.7rem", fontWeight: 700, textTransform: "uppercase", display: "block" }}>Status</span><strong style={{ color: "#22C55E" }}>{selectedRecord.ocr_status || "Completed"}</strong></div>
+              </div>
 
-            <div style={{ background: "#F8FAFC", borderRadius: "12px", padding: "1rem", border: "1px solid #E2E8F0" }}>
-              <strong style={{ fontSize: "0.8rem", color: "#334155", textTransform: "uppercase", display: "block", marginBottom: "0.5rem" }}>
-                Raw OCR Recognized Text:
-              </strong>
-              <pre style={{ margin: 0, fontSize: "0.78rem", whiteSpace: "pre-wrap", color: "#1E293B", fontFamily: "monospace" }}>
-                {selectedRecord.raw_text}
-              </pre>
-            </div>
-
-            <div style={{ marginTop: "1.5rem", textAlign: "right" }}>
-              <button onClick={() => setSelectedRecord(null)} className="btn btn-secondary">Close</button>
+              <div style={{ background: "#081426", borderRadius: "12px", padding: "1.25rem", border: "1px solid rgba(139,92,246,0.15)" }}>
+                <strong style={{ fontSize: "0.75rem", color: "#8B5CF6", textTransform: "uppercase", display: "block", marginBottom: "0.75rem", fontWeight: 800, letterSpacing: "0.05em" }}>
+                  Raw OCR Extraction Output:
+                </strong>
+                <div style={{ maxHeight: "250px", overflowY: "auto", background: "rgba(0,0,0,0.2)", borderRadius: "8px", padding: "1rem", border: "1px solid rgba(0,229,255,0.05)" }}>
+                  <pre style={{ margin: 0, fontSize: "0.78rem", whiteSpace: "pre-wrap", color: "#9FB3C8", fontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", lineHeight: 1.5 }}>
+                    {selectedRecord.raw_text}
+                  </pre>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* OCR Upload Modal */}
-      <PrescriptionUploadModal
-        isOpen={showUploadModal}
-        onClose={() => setShowUploadModal(false)}
-        onMedicinesSaved={() => {
-          fetchHistory();
-        }}
-      />
-    </div>
+        <PrescriptionUploadModal
+          isOpen={showUploadModal}
+          onClose={() => setShowUploadModal(false)}
+          onMedicinesSaved={() => {
+            fetchHistory();
+          }}
+        />
+      </div>
+    </>
   );
 };
 

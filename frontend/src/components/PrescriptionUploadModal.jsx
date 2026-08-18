@@ -204,7 +204,7 @@ const PrescriptionUploadModal = ({ isOpen, onClose, onMedicinesSaved }) => {
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             <Sparkles size={20} color="#60A5FA" />
-            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>Prescription Recognition (Google Gemini Vision)</h3>
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800 }}>Prescription Recognition</h3>
           </div>
           <button
             onClick={onClose}
@@ -348,7 +348,7 @@ const PrescriptionUploadModal = ({ isOpen, onClose, onMedicinesSaved }) => {
                     Extracted Prescription Items ({extractedData.length})
                   </h4>
                   <span style={{ fontSize: "0.8rem", color: "#64748B" }}>
-                    Direct Gemini Vision prescription recognition matched against Medicine Master database.
+                    Automatic prescription recognition matched against Medicine Master database.
                   </span>
                 </div>
                 <button

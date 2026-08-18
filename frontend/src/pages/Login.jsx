@@ -205,13 +205,13 @@ const Login = ({ setAuth, triggerLoader }) => {
     <div style={{
       display: "flex",
       minHeight: "100vh",
-      background: "var(--bg-base)",
+      background: "#050B18",
       overflow: "hidden"
     }}>
       {/* LEFT PANEL */}
       <div style={{
         width: "45%",
-        background: "linear-gradient(135deg, #0f0c29, #1a1040, #0c1a35)",
+        background: "linear-gradient(135deg, #081426, #050B18)",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -219,13 +219,13 @@ const Login = ({ setAuth, triggerLoader }) => {
         position: "relative",
         overflow: "hidden"
       }} className="login-left-panel">
-        <div style={{ position: "absolute", top: "15%", left: "10%", width: 250, height: 250, borderRadius: "50%", background: "rgba(37,99,235,0.12)", filter: "blur(70px)" }} />
-        <div style={{ position: "absolute", bottom: "15%", right: "10%", width: 200, height: 200, borderRadius: "50%", background: "rgba(6,182,212,0.1)", filter: "blur(60px)" }} />
+        <div style={{ position: "absolute", top: "15%", left: "10%", width: 250, height: 250, borderRadius: "50%", background: "rgba(0,229,255,0.12)", filter: "blur(70px)" }} />
+        <div style={{ position: "absolute", bottom: "15%", right: "10%", width: 200, height: 200, borderRadius: "50%", background: "rgba(59,130,246,0.1)", filter: "blur(60px)" }} />
         
         <Link to="/" style={{ display: "flex", alignItems: "center", gap: "0.625rem", textDecoration: "none", zIndex: 5 }}>
           <div style={{
             width: 36, height: 36, borderRadius: 10,
-            background: "linear-gradient(135deg, #2563EB, #06B6D4)",
+            background: "linear-gradient(135deg, #00E5FF, #3B82F6)",
             display: "flex", alignItems: "center", justifyContent: "center"
           }}>
             <Activity size={18} color="white" />
@@ -265,7 +265,7 @@ const Login = ({ setAuth, triggerLoader }) => {
                 transition={{ duration: 1.6, delay: idx * 0.15, ease: "easeInOut" }}
                 style={{ display: "flex", alignItems: "center", gap: "0.75rem", color: "rgba(255,255,255,0.85)" }}
               >
-                <div style={{ color: "#06B6D4" }}>{item.icon}</div>
+                <div style={{ color: "#00E5FF" }}>{item.icon}</div>
                 <span style={{ fontSize: "0.95rem", fontWeight: 500 }}>{item.text}</span>
               </motion.div>
             ))}
@@ -286,7 +286,7 @@ const Login = ({ setAuth, triggerLoader }) => {
         alignItems: "center",
         justifyContent: "center",
         padding: "2rem",
-        background: "var(--bg-base)"
+        background: "#050B18"
       }}>
         <div style={{ perspective: 1200, width: "100%", maxWidth: 440 }}>
           <motion.div
@@ -311,9 +311,9 @@ const Login = ({ setAuth, triggerLoader }) => {
               width: "100%",
               padding: "3rem 2.5rem",
               borderRadius: 24,
-              border: "1px solid var(--border)",
-              background: "var(--bg-card)",
-              boxShadow: "var(--shadow-lg)",
+              border: "1px solid rgba(0,229,255,0.15)",
+              background: "#081426",
+              boxShadow: "0 10px 40px rgba(0,229,255,0.05)",
               transformStyle: "preserve-3d",
               transition: "box-shadow 0.5s ease"
             }}
@@ -323,7 +323,7 @@ const Login = ({ setAuth, triggerLoader }) => {
             <>
               <div style={{ marginBottom: "2rem" }}>
                 <h2 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: "0.5rem" }}>Sign In</h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>Access your health monitoring portal</p>
+                <p style={{ color: "#9FB3C8", fontSize: "0.875rem" }}>Access your health monitoring portal</p>
               </div>
 
               {serverError && (
@@ -383,7 +383,7 @@ const Login = ({ setAuth, triggerLoader }) => {
                       setSuccessMessage("");
                       setErrors({});
                     }}
-                    style={{ background: "transparent", border: "none", color: "var(--primary)", fontWeight: "600", fontSize: "0.82rem", cursor: "pointer" }}
+                    style={{ background: "transparent", border: "none", color: "#00E5FF", fontWeight: "600", fontSize: "0.82rem", cursor: "pointer" }}
                   >
                     Forgot Password?
                   </button>
@@ -411,8 +411,8 @@ const Login = ({ setAuth, triggerLoader }) => {
                 </motion.button>
               </form>
 
-              <div style={{ marginTop: "1.75rem", textAlign: "center", fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-                Don't have an account? <Link to="/register" style={{ fontWeight: "600", color: "var(--primary)" }}>Register here</Link>
+              <div style={{ marginTop: "1.75rem", textAlign: "center", fontSize: "0.875rem", color: "#9FB3C8" }}>
+                Don't have an account? <Link to="/register" style={{ fontWeight: "600", color: "#00E5FF" }}>Register here</Link>
               </div>
             </>
           )}
@@ -422,12 +422,12 @@ const Login = ({ setAuth, triggerLoader }) => {
               <div style={{ marginBottom: "2rem" }}>
                 <button
                   onClick={() => setForgotState("login")}
-                  style={{ background: "transparent", border: "none", display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "var(--text-secondary)", fontSize: "0.8rem", cursor: "pointer", padding: 0, marginBottom: "1rem" }}
+                  style={{ background: "transparent", border: "none", display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "#9FB3C8", fontSize: "0.8rem", cursor: "pointer", padding: 0, marginBottom: "1rem" }}
                 >
                   <ArrowLeft size={14} /> Back to Sign In
                 </button>
                 <h2 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: "0.5rem" }}>Forgot Password</h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>Enter your email to receive a verification OTP</p>
+                <p style={{ color: "#9FB3C8", fontSize: "0.875rem" }}>Enter your email to receive a verification OTP</p>
               </div>
 
               {serverError && <div className="alert alert-danger" style={{ marginBottom: "1.5rem" }}>{serverError}</div>}
@@ -464,7 +464,7 @@ const Login = ({ setAuth, triggerLoader }) => {
             <>
               <div style={{ marginBottom: "2rem" }}>
                 <h2 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: "0.5rem" }}>Verify OTP</h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>We sent a 6-digit OTP code to: <strong>{forgotEmail}</strong></p>
+                <p style={{ color: "#9FB3C8", fontSize: "0.875rem" }}>We sent a 6-digit OTP code to: <strong>{forgotEmail}</strong></p>
               </div>
 
               {serverError && <div className="alert alert-danger" style={{ marginBottom: "1.5rem" }}>{serverError}</div>}
@@ -503,7 +503,7 @@ const Login = ({ setAuth, triggerLoader }) => {
             <>
               <div style={{ marginBottom: "2rem" }}>
                 <h2 style={{ fontSize: "1.75rem", fontWeight: 800, marginBottom: "0.5rem" }}>Reset Password</h2>
-                <p style={{ color: "var(--text-secondary)", fontSize: "0.875rem" }}>Create a secure new password for your account</p>
+                <p style={{ color: "#9FB3C8", fontSize: "0.875rem" }}>Create a secure new password for your account</p>
               </div>
 
               {serverError && <div className="alert alert-danger" style={{ marginBottom: "1.5rem" }}>{serverError}</div>}

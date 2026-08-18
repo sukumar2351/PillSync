@@ -3,12 +3,16 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "r
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import AppLayout from "./components/AppLayout";
 
 // Pages
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import PatientDashboard from "./pages/PatientDashboard";
+import MedicinesAndSchedule from "./pages/MedicinesAndSchedule";
+import Medicines from "./pages/Medicines";
+import Schedule from "./pages/Schedule";
 import CaregiverDashboard from "./pages/CaregiverDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import Profile from "./pages/Profile";
@@ -17,6 +21,7 @@ import Reports from "./pages/Reports";
 import NotificationCenter from "./pages/NotificationCenter";
 import EmergencyCard from "./pages/EmergencyCard";
 import OCRHistory from "./pages/OCRHistory";
+import RefillTracking from "./pages/RefillTracking";
 import NotFound from "./pages/NotFound";
 import About from "./pages/About";
 import Features from "./pages/Features";
@@ -124,9 +129,6 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
 
   return (
     <>
-      <AnimatePresence>
-        {loading && <Loader onComplete={handleLoaderComplete} />}
-      </AnimatePresence>
 
       <AnimatePresence mode="wait" initial={false}>
       <motion.div
@@ -142,9 +144,9 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
           <Route
             path="/"
             element={
-              auth.token ? (
-                auth.role === "admin"     ? <Navigate to="/admin-dashboard" /> :
-                auth.role === "patient"   ? <Navigate to="/patient-dashboard" /> :
+              auth?.token ? (
+                auth?.role === "admin"     ? <Navigate to="/admin-dashboard" /> :
+                auth?.role === "patient"   ? <Navigate to="/patient-dashboard" /> :
                                             <Navigate to="/caregiver-dashboard" />
               ) : (
                 <Landing darkMode={darkMode} setDarkMode={setDarkMode} triggerLoader={triggerLoader} />
@@ -154,9 +156,9 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
           <Route
             path="/login"
             element={
-              auth.token ? (
-                auth.role === "admin"     ? <Navigate to="/admin-dashboard" replace /> :
-                auth.role === "patient"   ? <Navigate to="/patient-dashboard" replace /> :
+              auth?.token ? (
+                auth?.role === "admin"     ? <Navigate to="/admin-dashboard" replace /> :
+                auth?.role === "patient"   ? <Navigate to="/patient-dashboard" replace /> :
                                             <Navigate to="/caregiver-dashboard" replace />
               ) : (
                 <Login setAuth={setAuth} darkMode={darkMode} setDarkMode={setDarkMode} triggerLoader={triggerLoader} />
@@ -165,9 +167,9 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
           />
           <Route path="/register"
             element={
-              auth.token ? (
-                auth.role === "admin"   ? <Navigate to="/admin-dashboard" replace /> :
-                auth.role === "patient" ? <Navigate to="/patient-dashboard" replace /> :
+              auth?.token ? (
+                auth?.role === "admin"   ? <Navigate to="/admin-dashboard" replace /> :
+                auth?.role === "patient" ? <Navigate to="/patient-dashboard" replace /> :
                                           <Navigate to="/caregiver-dashboard" replace />
               ) : (
                 <Register darkMode={darkMode} setDarkMode={setDarkMode} triggerLoader={triggerLoader} />
@@ -180,89 +182,117 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
           <Route path="/features" element={<Features />} />
           <Route path="/contact"  element={<Contact />} />
 
-          {/* Protected Patient Routes */}
-          <Route
-            path="/patient-dashboard"
-            element={
-              <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
-                <PatientDashboard {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/notifications-settings"
-            element={
-              <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
-                <NotificationSettings {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+          {/* Nested Protected Layout Shell */}
+          <Route element={<AppLayout auth={auth} setAuth={setAuth} darkMode={darkMode} setDarkMode={setDarkMode} />}>
+            {/* Protected Patient Routes */}
+            <Route
+              path="/patient-dashboard"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
+                  <PatientDashboard {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/medicines"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
+                  <MedicinesAndSchedule {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/schedule"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
+                  <Navigate to="/medicines" replace />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications-settings"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["patient"]}>
+                  <NotificationSettings {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Protected Caregiver Routes */}
-          <Route
-            path="/caregiver-dashboard"
-            element={
-              <ProtectedRoute auth={auth} allowedRoles={["caregiver"]}>
-                <CaregiverDashboard {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            {/* Protected Caregiver Routes */}
+            <Route
+              path="/caregiver-dashboard"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["caregiver"]}>
+                  <CaregiverDashboard {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Protected Admin Routes */}
-          <Route
-            path="/admin-dashboard"
-            element={
-              <ProtectedRoute auth={auth} allowedRoles={["admin"]}>
-                <AdminDashboard {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            {/* Protected Admin Routes */}
+            <Route
+              path="/admin-dashboard"
+              element={
+                <ProtectedRoute auth={auth} allowedRoles={["admin"]}>
+                  <AdminDashboard {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Shared Protected Profile */}
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute auth={auth}>
-                <Profile {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            {/* Shared Protected Profile */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <Profile {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/reports"
-            element={
-              <ProtectedRoute auth={auth}>
-                <Reports {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/refills"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <RefillTracking {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/notifications-center"
-            element={
-              <ProtectedRoute auth={auth}>
-                <NotificationCenter {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/reports"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <Reports {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/emergency-card"
-            element={
-              <ProtectedRoute auth={auth}>
-                <EmergencyCard {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/notifications-center"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <NotificationCenter {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/ocr-history"
-            element={
-              <ProtectedRoute auth={auth}>
-                <OCRHistory {...dashboardProps} />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/emergency-card"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <EmergencyCard {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/ocr-history"
+              element={
+                <ProtectedRoute auth={auth}>
+                  <OCRHistory {...dashboardProps} />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
 
           <Route path="*" element={<NotFound />} />
         </Routes>
@@ -273,16 +303,16 @@ const AnimatedRoutes = ({ auth, setAuth, darkMode, setDarkMode, loading, setLoad
 };
 
 const ProtectedRoute = ({ auth, allowedRoles, children }) => {
-  if (!auth.token || !auth.role) {
+  if (!auth?.token || !auth?.role) {
     localStorage.removeItem("token");
     localStorage.removeItem("role");
     localStorage.removeItem("email");
     return <Navigate to="/login" replace />;
   }
-  if (allowedRoles && !allowedRoles.includes(auth.role)) {
-    if (auth.role === "patient")   return <Navigate to="/patient-dashboard" replace />;
-    if (auth.role === "caregiver") return <Navigate to="/caregiver-dashboard" replace />;
-    if (auth.role === "admin")     return <Navigate to="/admin-dashboard" replace />;
+  if (allowedRoles && !allowedRoles.includes(auth?.role)) {
+    if (auth?.role === "patient")   return <Navigate to="/patient-dashboard" replace />;
+    if (auth?.role === "caregiver") return <Navigate to="/caregiver-dashboard" replace />;
+    if (auth?.role === "admin")     return <Navigate to="/admin-dashboard" replace />;
     
     // Purge corrupted roles
     localStorage.removeItem("token");
@@ -309,13 +339,13 @@ const App = () => {
 
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem("pillsync-theme");
-    return saved === "dark";
+    return saved !== "light"; // default to dark theme
   });
 
-  const [loading, setLoading] = useState(true); // Startup splash is true
+  const [loading, setLoading] = useState(false); // Startup splash is disabled
 
   const setAuth = useCallback((newAuth) => {
-    if (newAuth.token) {
+    if (newAuth?.token) {
       localStorage.setItem("token", newAuth.token);
       localStorage.setItem("role", newAuth.role);
       localStorage.setItem("email", newAuth.email);
@@ -328,11 +358,7 @@ const App = () => {
   }, []);
 
   const triggerLoader = useCallback((callback) => {
-    setLoading(true);
-    setTimeout(() => {
-      if (callback) callback();
-      setLoading(false);
-    }, 1500); // 1.5s splash trigger duration
+    if (callback) callback();
   }, []);
 
   useEffect(() => {
@@ -342,7 +368,7 @@ const App = () => {
 
   return (
     <Router>
-      <Header darkMode={darkMode} setDarkMode={setDarkMode} />
+      {!auth?.token && <Header darkMode={darkMode} setDarkMode={setDarkMode} />}
       <AnimatedRoutes
         auth={auth}
         setAuth={setAuth}
@@ -352,7 +378,7 @@ const App = () => {
         setLoading={setLoading}
         triggerLoader={triggerLoader}
       />
-      <Footer />
+      {!auth?.token && <Footer />}
     </Router>
   );
 };

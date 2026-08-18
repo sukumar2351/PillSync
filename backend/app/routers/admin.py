@@ -11,7 +11,8 @@ from app.services.user_service import (
     get_all_patients_list,
     get_all_caregivers_list
 )
-from app.schemas.user_schemas import AdminDashboardResponse
+from app.services.auth_service import register_caregiver
+from app.schemas.user_schemas import AdminDashboardResponse, CaregiverRegister
 
 router = APIRouter(prefix="/admin", tags=["Admin Panel"])
 
@@ -43,3 +44,9 @@ def get_patients(db: Session = Depends(get_db), current_user: User = Depends(adm
 def get_caregivers(db: Session = Depends(get_db), current_user: User = Depends(admin_only)):
     """Retrieve list of all caregivers in the system."""
     return get_all_caregivers_list(db)
+
+@router.post("/caregivers", status_code=status.HTTP_201_CREATED)
+def create_caregiver(schema: CaregiverRegister, db: Session = Depends(get_db), current_user: User = Depends(admin_only)):
+    """Admin endpoint to create a new caregiver."""
+    user = register_caregiver(db, schema)
+    return {"message": "Caregiver created successfully", "user_id": user.id, "email": user.email}
